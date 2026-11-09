@@ -1,0 +1,102 @@
+/*
+** EPITECH PROJECT, 2026
+** myhunter
+** File description:
+** header file for the project
+*/
+
+#include <SFML/Graphics/Types.h>
+#include <SFML/System.h>
+#include <SFML/Graphics.h>
+#include "libmy/listutils.h"
+
+#ifndef HUNTER_H
+    #define HUNTER_H
+struct sprite_data {
+    sfTexture *texture;
+    sfSprite *sprite;
+    float rotation;
+    int scale_x;
+    int scale_y;
+    int curr_anim_frame;
+    int num_frames;
+};
+
+struct game_info;
+struct sfml_info;
+
+typedef struct object_t_s {
+    void (*render)(struct sfml_info *, struct game_info *);
+    void (*logic)(struct sfml_info *, struct game_info *);
+    void (*free)(struct sfml_info *, struct game_info *);
+    struct sprite_data sprite;
+    void *object;
+    int type;
+    int pos_x;
+    int pos_y;
+} gameobject_t;
+
+struct lambda {
+
+};
+
+struct player {
+    int health;
+    int ammo;
+    int flares;
+    int missiles;
+    float rot_rate;
+    float max_speed;
+    float acceleration;
+    float angle;
+    float vel_x;
+    float vel_y;
+};
+
+struct enemy {
+    int health;
+    int ammo;
+    int flares;
+    int missiles;
+    float rot_rate;
+    float max_speed;
+    float acceleration;
+};
+
+struct sfml_info {
+    int width;
+    int height;
+    sfRenderWindow *window;
+    sfEvent event;
+    sfClock *clock;
+    sfView *camera;
+    int debug;
+    int showfps;
+};
+
+struct game_info {
+    gameobject_t *objects[256];
+    sfClock *clock;
+    int lost;
+    sfTime tick_speed;
+    sfTime elapsed_time;
+    int cam_x;
+    int cam_y;
+    int map_width;
+    int map_height;
+};
+
+void debug_print(struct sfml_info *prog, char *str, ...);
+void fps_print(struct sfml_info *prog, int *frames);
+
+void setup_objects(struct game_info *game);
+
+void follow_object(struct sfml_info *prog, struct game_info *game,
+    gameobject_t *object);
+void tick(struct sfml_info *prog, struct game_info *game);
+
+void cloud_render(struct sfml_info *prog, struct game_info *game);
+
+void player_render(struct sfml_info *prog, struct game_info *game);
+void player_logic(struct sfml_info *prog, struct game_info *game);
+#endif

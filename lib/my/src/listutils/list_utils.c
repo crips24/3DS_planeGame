@@ -13,9 +13,12 @@ int push_list(linked_list_t **list, void *data)
     linked_list_t *element;
 
     element = malloc(sizeof(*element));
+    if (!element)
+        return -84;
     element->data = data;
     element->next = *list;
     *list = element;
+    return 1;
 }
 
 int append_list(linked_list_t **list, void *data)
@@ -24,10 +27,13 @@ int append_list(linked_list_t **list, void *data)
     linked_list_t *element;
 
     element = malloc(sizeof(*element));
+    if (!element)
+        return -84;
     element->data = data;
     element->next = NULL;
     while (temp->next != NULL){
         temp = temp->next;
     }
     temp->next = element;
+    return 1;
 }

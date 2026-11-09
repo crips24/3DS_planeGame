@@ -1,0 +1,56 @@
+/*
+** EPITECH PROJECT, 2026
+** hutner
+** File description:
+** core of the game logic
+*/
+
+#include <SFML/Graphics.h>
+#include <SFML/Graphics/Sprite.h>
+#include <SFML/Graphics/Types.h>
+#include <SFML/Graphics/View.h>
+#include <SFML/System/Clock.h>
+#include <SFML/System/Time.h>
+#include <SFML/System/Types.h>
+#include <SFML/Window/Keyboard.h>
+#include <SFML/Window/WindowBase.h>
+#include <stdarg.h>
+#include <fcntl.h>
+#include "hunter.h"
+#include <stdio.h>
+#include "libmy/printf.h"
+
+static float clamp_axis(float target, float half_view, float map_size)
+{
+    if (map_size <= 2 * half_view)
+        return map_size / 2;
+    if (target < half_view)
+        return half_view;
+    if (target > map_size - half_view)
+        return map_size - half_view;
+    return target;
+}
+
+void follow_object(struct sfml_info *prog, struct game_info *game,
+    gameobject_t *object)
+{
+    sfVector2f size = sfView_getSize(prog->camera);
+    sfVector2f center = {
+        clamp_axis(object->pos_x, size.x / 2.f, (float)game->map_width),
+        clamp_axis(object->pos_y, size.y / 2.f, (float)game->map_height)
+    };
+
+    sfView_setCenter(prog->camera, center);
+}
+
+void tick(struct sfml_info *prog, struct game_info *game)
+{
+    (void)prog;
+    if (sfTime_asMilliseconds(game->elapsed_time) >=
+        sfTime_asMilliseconds(game->tick_speed)){
+        sfClock_restart(game->clock);
+        for (int i = 0; game->objects[i]; i++){
+            game->objects[i]->logic(prog, game);
+        }
+    }
+}

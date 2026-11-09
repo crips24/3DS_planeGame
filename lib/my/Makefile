@@ -47,6 +47,7 @@ SRC = ./src/checkUtils/my_isalpha.c \
 ./src/strUtils/my_strupcase.c \
 ./src/strUtils/my_strdup.c \
 ./src/printf/printf.c \
+./src/printf/vprintf.c \
 ./src/printf/parser.c \
 ./src/printf/parser/flags.c \
 ./src/printf/parser/len_modi.c \

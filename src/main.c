@@ -6,6 +6,7 @@
 */
 
 #include <SFML/Graphics.h>
+#include <SFML/Graphics/RenderWindow.h>
 #include <SFML/Graphics/Sprite.h>
 #include <SFML/Graphics/Types.h>
 #include <SFML/Graphics/View.h>
@@ -81,9 +82,9 @@ static void setup(struct sfml_info *prog, struct game_info *game)
     game->clock = sfClock_create();
     game->map_width = 4000;
     game->map_height = 4000;
+    player_setup(game->objects[0]->object);
 }
 
-//debug_print(&prog, "fps: %d\n", fps);
 int main(int argc, char **argv)
 {
     struct sfml_info prog = {0};

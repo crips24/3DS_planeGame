@@ -134,8 +134,8 @@ void link_object_stuff(struct game_info *game, int object_attributes[4], int i)
     game->objects[i]->free = free_functions[object_attributes[3]];
     game->objects[i]->logic = logic_functions[object_attributes[3]];
     game->objects[i]->type = object_attributes[3];
-    game->objects[i]->pos_x = -100;
-    game->objects[i]->pos_y = -100;
+    game->objects[i]->pos_x = 100;
+    game->objects[i]->pos_y = 100;
 }
 
 void setup_objects(struct game_info *game)

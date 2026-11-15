@@ -32,10 +32,10 @@ void debug_print(struct sfml_info *prog, char *str, ...)
 
 void fps_print(struct sfml_info *prog, int *frames)
 {
-    if(prog->showfps){
+    if (prog->showfps){
         if (sfTime_asSeconds(sfClock_getElapsedTime(prog->clock)) >=
             (float)1){
-            my_printf("%d\n",*frames);
+            my_printf("%d\n", *frames);
             *frames = 0;
             sfClock_restart(prog->clock);
         }

@@ -10,8 +10,13 @@
 #include <SFML/Graphics.h>
 #include "libmy/listutils.h"
 
+
 #ifndef HUNTER_H
     #define HUNTER_H
+    #define GRAVITY 260.f
+    #define DRAG 0.6f
+    #define PI 3.14159265f
+    #define LATERAL_DAMP 8.0f
 struct sprite_data {
     sfTexture *texture;
     sfSprite *sprite;
@@ -26,14 +31,15 @@ struct game_info;
 struct sfml_info;
 
 typedef struct object_t_s {
-    void (*render)(struct sfml_info *, struct game_info *);
+    void (*setup)(struct sfml_info *, struct game_info *);
     void (*logic)(struct sfml_info *, struct game_info *);
+    void (*render)(struct sfml_info *, struct game_info *);
     void (*free)(struct sfml_info *, struct game_info *);
     struct sprite_data sprite;
     void *object;
     int type;
-    int pos_x;
-    int pos_y;
+    float pos_x;
+    float pos_y;
 } gameobject_t;
 
 struct lambda {
@@ -97,6 +103,7 @@ void tick(struct sfml_info *prog, struct game_info *game);
 
 void cloud_render(struct sfml_info *prog, struct game_info *game);
 
-void player_render(struct sfml_info *prog, struct game_info *game);
+void player_setup(struct player *p);
 void player_logic(struct sfml_info *prog, struct game_info *game);
+void player_render(struct sfml_info *prog, struct game_info *game);
 #endif

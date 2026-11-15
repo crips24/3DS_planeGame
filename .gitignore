@@ -2,7 +2,7 @@ log
 a.out
 *.out
 unit_tests
-rush3
+myhunter
 vgcore.*
 
 *.o

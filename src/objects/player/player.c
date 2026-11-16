@@ -14,9 +14,7 @@
 #include <SFML/Window/Keyboard.h>
 #include <math.h>
 #include <stdarg.h>
-#include <stdlib.h>
 #include <fcntl.h>
-#include "libmy/listutils.h"
 #include "hunter.h"
 #include <stdio.h>
 #include "libmy/printf.h"
@@ -32,16 +30,33 @@ void player_setup(struct player *plane)
     plane->max_speed = 320.f;
 }
 
+static void angle_to_frame(float angle, int *frame, float *residual)
+{
+    float deg = angle * 180.f / PI;
+    int step = (int)lroundf(-deg / 90.f);
+
+    *frame = ((step % 4) + 4) % 4;
+    *residual = deg + step * 90.f;
+}
+
 void player_render(struct sfml_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->objects[0];
     struct player *plane = self->object;
     sfSprite *sprite = self->sprite.sprite;
+    int frame = 0;
+    float residual = 0.f;
 
+    angle_to_frame(plane->angle, &frame, &residual);
+    sfSprite_setTextureRect(sprite,
+        (sfIntRect){frame * self->sprite.scale_x, 0,
+            self->sprite.scale_x, self->sprite.scale_y});
     sfSprite_setPosition(sprite, (sfVector2f){self->pos_x, self->pos_y});
-    sfSprite_setRotation(sprite, plane->angle * 180.f / PI);
+    sfSprite_setRotation(sprite, residual);
     sfRenderWindow_drawSprite(prog->window, sprite, NULL);
 }
+
+
 
 int player_controls(struct player *plane)
 {
@@ -63,22 +78,16 @@ int player_controls(struct player *plane)
     return thrusting;
 }
 
-void player_logic(struct sfml_info *prog, struct game_info *game)
+static void latteral_mov(struct player *plane, int *thrusting)
 {
-    gameobject_t *self = game->objects[0];
-    struct player *plane = self->object;
     const float dt = 1.0f / 60.0f;
-    float cx = cosf(plane->angle);
-    float cy = sinf(plane->angle);
-    float forward = 0.f;
     float side_x = 0.f;
     float side_y = 0.f;
-    float speed = 0.f;
-    int thrusting = 0;
+    float forward = 0.f;
+    float cx = cosf(plane->angle);
+    float cy = sinf(plane->angle);
 
-    (void)prog;
-    thrusting = player_controls(plane);
-    if (thrusting) {
+    if (*thrusting) {
         forward = plane->vel_x * cx + plane->vel_y * cy;
         side_x = plane->vel_x - forward * cx;
         side_y = plane->vel_y - forward * cy;
@@ -87,6 +96,19 @@ void player_logic(struct sfml_info *prog, struct game_info *game)
         plane->vel_x = forward * cx + side_x;
         plane->vel_y = forward * cy + side_y;
     }
+}
+
+void player_logic(struct sfml_info *prog, struct game_info *game)
+{
+    gameobject_t *self = game->objects[0];
+    struct player *plane = self->object;
+    const float dt = 1.0f / 60.0f;
+    float speed = 0.f;
+    int thrusting = 0;
+
+    (void)prog;
+    thrusting = player_controls(plane);
+    latteral_mov(plane, &thrusting);
     if (!thrusting)
         plane->vel_y += GRAVITY * dt;
     plane->vel_y *= powf(DRAG, dt);
@@ -97,4 +119,5 @@ void player_logic(struct sfml_info *prog, struct game_info *game)
     }
     self->pos_x += plane->vel_x * dt;
     self->pos_y += plane->vel_y * dt;
+    bullet_fire(prog, game);
 }

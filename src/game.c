@@ -43,14 +43,25 @@ void follow_object(struct sfml_info *prog, struct game_info *game,
     sfView_setCenter(prog->camera, center);
 }
 
+void run_logic(struct sfml_info *prog, struct game_info *game)
+{
+    gameobject_t *obj = NULL;
+
+    for (int i = 0; game->objects[i]; i++) {
+    obj = game->objects[i];
+    game->current = obj;
+    obj->logic(prog, game);
+        if (game->objects[i] != obj)
+            i--;
+    }
+}
+
 void tick(struct sfml_info *prog, struct game_info *game)
 {
     (void)prog;
     if (sfTime_asMilliseconds(game->elapsed_time) >=
         sfTime_asMilliseconds(game->tick_speed)){
         sfClock_restart(game->clock);
-        for (int i = 0; game->objects[i]; i++){
-            game->objects[i]->logic(prog, game);
-        }
+        run_logic(prog, game);
     }
 }

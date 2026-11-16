@@ -13,18 +13,28 @@
 #include <SFML/System/Types.h>
 #include <SFML/Window/Keyboard.h>
 #include <stdarg.h>
-#include <stdlib.h>
 #include <fcntl.h>
-#include "libmy/listutils.h"
 #include "hunter.h"
-#include <stdio.h>
 #include "libmy/printf.h"
+#include <stdlib.h>
 
-//struct lambda *cloud = (struct lambda *)(game->objects[1]->object);
+void spawn_clouds(struct game_info *game)
+{
+    for (int i = 0; i < NUM_CLOUD; i++) {
+        gameobject_t *cloud = create_object(game, 0);
+
+        if (!cloud)
+            return;
+        cloud->pos_x = (float)(rand() % game->map_width);
+        cloud->pos_y = (float)(rand() % game->map_height);
+    }
+}
+
 void cloud_render(struct sfml_info *prog, struct game_info *game)
 {
-    sfSprite *sprite = game->objects[1]->sprite.sprite;
+    gameobject_t *self = game->current;
+    sfSprite *sprite = self->sprite.sprite;
 
-    sfSprite_setPosition(sprite, (sfVector2f){100, 100});
+    sfSprite_setPosition(sprite, (sfVector2f){self->pos_x, self->pos_y});
     sfRenderWindow_drawSprite(prog->window, sprite, NULL);
 }

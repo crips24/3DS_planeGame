@@ -8,8 +8,6 @@
 #include <SFML/Graphics/Types.h>
 #include <SFML/System.h>
 #include <SFML/Graphics.h>
-#include "libmy/listutils.h"
-
 
 #ifndef HUNTER_H
     #define HUNTER_H
@@ -17,6 +15,10 @@
     #define DRAG 0.6f
     #define PI 3.14159265f
     #define LATERAL_DAMP 8.0f
+    #define BULLET_TTL 300
+    #define BULLET_SPEED 600.f
+    #define NUM_CLOUD 500
+
 struct sprite_data {
     sfTexture *texture;
     sfSprite *sprite;
@@ -34,7 +36,7 @@ typedef struct object_t_s {
     void (*setup)(struct sfml_info *, struct game_info *);
     void (*logic)(struct sfml_info *, struct game_info *);
     void (*render)(struct sfml_info *, struct game_info *);
-    void (*free)(struct sfml_info *, struct game_info *);
+    void (*free)(struct sfml_info *, struct object_t_s *self);
     struct sprite_data sprite;
     void *object;
     int type;
@@ -44,6 +46,14 @@ typedef struct object_t_s {
 
 struct lambda {
 
+};
+
+struct bullet {
+    float ttl;
+    float angle;
+    float vel_x;
+    float vel_y;
+    float speed;
 };
 
 struct player {
@@ -81,7 +91,9 @@ struct sfml_info {
 };
 
 struct game_info {
-    gameobject_t *objects[256];
+    gameobject_t *object_types[256];
+    gameobject_t *objects[1024];
+    gameobject_t *current;
     sfClock *clock;
     int lost;
     sfTime tick_speed;
@@ -90,20 +102,40 @@ struct game_info {
     int cam_y;
     int map_width;
     int map_height;
+    int nb_types;
+    int nb_objects;
 };
+
+
+void dummy_logic(struct sfml_info *prog, struct game_info *game);
+void dummy_render(struct sfml_info *prog, struct game_info *game);
+void dummy_free(struct sfml_info *prog, gameobject_t *self);
+
 
 void debug_print(struct sfml_info *prog, char *str, ...);
 void fps_print(struct sfml_info *prog, int *frames);
 
+
 void setup_objects(struct game_info *game);
+gameobject_t *create_object(struct game_info *game, int type);
+
 
 void follow_object(struct sfml_info *prog, struct game_info *game,
     gameobject_t *object);
 void tick(struct sfml_info *prog, struct game_info *game);
 
+
 void cloud_render(struct sfml_info *prog, struct game_info *game);
+void spawn_clouds(struct game_info *game);
+
 
 void player_setup(struct player *p);
 void player_logic(struct sfml_info *prog, struct game_info *game);
 void player_render(struct sfml_info *prog, struct game_info *game);
+
+
+void bullet_fire(struct sfml_info *prog, struct game_info *game);
+void bullet_logic(struct sfml_info *prog, struct game_info *game);
+void bullet_render(struct sfml_info *prog, struct game_info *game);
+
 #endif

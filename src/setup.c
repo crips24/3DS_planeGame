@@ -12,26 +12,14 @@
 #include "hunter.h"
 #include "libmy/printf.h"
 
-void dummy_render(struct sfml_info *prog, struct game_info *game)
+static size_t object_size(int type)
 {
-    (void)prog;
-    (void)game;
-    debug_print(prog, "something proablby went wrong or"
-        " i'm just a really cool placeholder\n");
-}
+    size_t sizes[] = {
+        sizeof(struct lambda), sizeof(struct player),
+        sizeof(struct enemy), sizeof(struct bullet)
+    };
 
-void dummy_logic(struct sfml_info *prog, struct game_info *game)
-{
-    (void)prog;
-    (void)game;
-    debug_print(prog, "hmmm, this logic isn't defined yet\n");
-}
-
-void dummy_free(struct sfml_info *prog, struct game_info *game)
-{
-    (void)prog;
-    (void)game;
-    debug_print(prog, "hippity hoppity nothing of use was freed\n");
+    return sizes[type];
 }
 
 static int read_object_file(const char *filename, int specs[4])
@@ -96,16 +84,11 @@ static int init_sprite_data(gameobject_t *object,
 static gameobject_t *create_specs(int type, int object_attributes[4],
     const char *filename)
 {
-    size_t sizes[] = {
-        sizeof(struct lambda), sizeof(struct player),
-        sizeof(struct enemy)
-    };
-    gameobject_t *object;
+    gameobject_t *object = malloc(sizeof(gameobject_t));
 
-    object = malloc(sizeof(gameobject_t));
     if (!object)
         return NULL;
-    object->object = malloc(sizes[type]);
+    object->object = malloc(object_size(type));
     if (!object->object) {
         free(object);
         return NULL;
@@ -118,38 +101,75 @@ static gameobject_t *create_specs(int type, int object_attributes[4],
     return object;
 }
 
-void link_object_stuff(struct game_info *game, int object_attributes[4], int i)
+void link_object_stuff(gameobject_t *object, int object_attributes[4])
 {
     void (*render_functions[])(struct sfml_info *, struct game_info *) = {
-        player_render, cloud_render, dummy_render
+        cloud_render, player_render, dummy_render, bullet_render
     };
-    void (*free_functions[])(struct sfml_info *, struct game_info *) = {
-        dummy_free, dummy_free, dummy_free
+    void (*free_functions[])(struct sfml_info *, gameobject_t *) = {
+        dummy_free, dummy_free, dummy_free, dummy_free
     };
     void (*logic_functions[])(struct sfml_info *, struct game_info *) = {
-        player_logic, dummy_logic, dummy_logic
+        dummy_logic, player_logic, dummy_logic, bullet_logic
     };
+    int type = object_attributes[3];
 
-    game->objects[i]->render = render_functions[object_attributes[3]];
-    game->objects[i]->free = free_functions[object_attributes[3]];
-    game->objects[i]->logic = logic_functions[object_attributes[3]];
-    game->objects[i]->type = object_attributes[3];
-    game->objects[i]->pos_x = 100;
-    game->objects[i]->pos_y = 100;
+    object->render = render_functions[type];
+    object->free = free_functions[type];
+    object->logic = logic_functions[type];
+    object->type = type;
+    object->pos_x = 100;
+    object->pos_y = 100;
 }
 
 void setup_objects(struct game_info *game)
 {
-    const char *files[] = {"assets/player/plane", "assets/cloud/cloud", NULL};
+    const char *files[] = {
+        "assets/player/plane", "assets/cloud/cloud",
+        "assets/bullet/bullet", NULL
+    };
     int object_attributes[4];
+    gameobject_t *object;
 
     for (int i = 0; files[i]; i++) {
         if (read_object_file(files[i], object_attributes) != 0)
             continue;
-        game->objects[i] = create_specs(object_attributes[3],
-            object_attributes, files[i]);
-        if (!game->objects[i])
+        object = create_specs(object_attributes[3], object_attributes,
+            files[i]);
+        if (!object)
             continue;
-        link_object_stuff(game, object_attributes, i);
+        link_object_stuff(object, object_attributes);
+        game->object_types[object_attributes[3]] = object;
     }
+}
+
+static int init_instance(gameobject_t *object, gameobject_t *tmpl, int type)
+{
+    *object = *tmpl;
+    object->sprite.sprite = sfSprite_copy(tmpl->sprite.sprite);
+    object->object = calloc(1, object_size(type));
+    if (!object->sprite.sprite || !object->object) {
+        free(object->object);
+        return 84;
+    }
+    return 0;
+}
+
+gameobject_t *create_object(struct game_info *game, int type)
+{
+    gameobject_t *tmpl = game->object_types[type];
+    gameobject_t *object = NULL;
+
+    if (!tmpl || game->nb_objects >= 1024)
+        return NULL;
+    object = malloc(sizeof(gameobject_t));
+    if (!object)
+        return NULL;
+    if (init_instance(object, tmpl, type) != 0) {
+        free(object);
+        return NULL;
+    }
+    game->objects[game->nb_objects] = object;
+    game->nb_objects++;
+    return object;
 }

@@ -16,7 +16,9 @@ SRC = 	src/main.c \
 		src/setup.c \
 		src/game.c \
 		src/debug.c \
+		src/dummies.c \
 		src/objects/player/player.c \
+		src/objects/bullet/bullet.c \
 		src/objects/cloud/cloud.c \
 
 OBJ = $(SRC:./src/%.c=$(OBJ_DIR)/%.o)

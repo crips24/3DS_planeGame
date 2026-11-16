@@ -26,7 +26,9 @@ void render(struct sfml_info *prog, struct game_info *game)
 {
     sfVector2f size = {800, 800};
 
+    
     for (int i = 0; game->objects[i]; i++){
+        game->current = game->objects[i];
         game->objects[i]->render(prog, game);
     }
     if (prog->event.type == sfEvtResized) {
@@ -62,8 +64,19 @@ static void free_everyhting(struct sfml_info *prog, struct game_info *game)
     sfView_destroy(prog->camera);
     sfClock_destroy(game->clock);
     for (int i = 0; game->objects[i]; i++){
-        game->objects[i]->free(prog, game);
+        game->objects[i]->free(prog, game->objects[i]);
     }
+}
+
+static void spawn_start_objects(struct game_info *game)
+{
+    gameobject_t *player = create_object(game, 1);
+
+    create_object(game, 0);
+    if (player)
+        player_setup(player->object);
+    spawn_clouds(game);
+
 }
 
 static void setup(struct sfml_info *prog, struct game_info *game)
@@ -82,7 +95,7 @@ static void setup(struct sfml_info *prog, struct game_info *game)
     game->clock = sfClock_create();
     game->map_width = 4000;
     game->map_height = 4000;
-    player_setup(game->objects[0]->object);
+    spawn_start_objects(game);
 }
 
 int main(int argc, char **argv)

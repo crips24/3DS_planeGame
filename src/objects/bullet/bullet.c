@@ -1,3 +1,9 @@
+/*
+** EPITECH PROJECT, 2026
+** hutner
+** File description:
+** bullets
+*/
 
 #include <SFML/Graphics.h>
 #include <SFML/Graphics/Sprite.h>

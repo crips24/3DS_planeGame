@@ -20,9 +20,10 @@
 
 void spawn_clouds(struct game_info *game)
 {
-    for (int i = 0; i < NUM_CLOUD; i++) {
-        gameobject_t *cloud = create_object(game, 0);
+    gameobject_t *cloud = NULL;
 
+    for (int i = 0; i < NUM_CLOUD; i++) {
+        cloud = create_object(game, 0);
         if (!cloud)
             return;
         cloud->pos_x = (float)(rand() % game->map_width);

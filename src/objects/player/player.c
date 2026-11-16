@@ -56,8 +56,6 @@ void player_render(struct sfml_info *prog, struct game_info *game)
     sfRenderWindow_drawSprite(prog->window, sprite, NULL);
 }
 
-
-
 int player_controls(struct player *plane)
 {
     const float dt = 1.0f / 60.0f;

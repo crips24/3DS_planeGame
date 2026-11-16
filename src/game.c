@@ -48,9 +48,9 @@ void run_logic(struct sfml_info *prog, struct game_info *game)
     gameobject_t *obj = NULL;
 
     for (int i = 0; game->objects[i]; i++) {
-    obj = game->objects[i];
-    game->current = obj;
-    obj->logic(prog, game);
+        obj = game->objects[i];
+        game->current = obj;
+        obj->logic(prog, game);
         if (game->objects[i] != obj)
             i--;
     }

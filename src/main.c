@@ -26,7 +26,6 @@ void render(struct sfml_info *prog, struct game_info *game)
 {
     sfVector2f size = {800, 800};
 
-    
     for (int i = 0; game->objects[i]; i++){
         game->current = game->objects[i];
         game->objects[i]->render(prog, game);
@@ -76,7 +75,6 @@ static void spawn_start_objects(struct game_info *game)
     if (player)
         player_setup(player->object);
     spawn_clouds(game);
-
 }
 
 static void setup(struct sfml_info *prog, struct game_info *game)

@@ -13,7 +13,7 @@
 #include <stdlib.h>
 #include "hunter.h"
 
-static void remove_object(struct game_info *game, gameobject_t *obj)
+static void destroy_bullet(struct game_info *game, gameobject_t *obj)
 {
     int i = 0;
 
@@ -31,18 +31,19 @@ static void spawn_bullet(struct game_info *game, gameobject_t *player)
 {
     gameobject_t *obj = create_object(game, 3);
     struct player *plane = player->object;
-    struct bullet *b;
+    struct bullet *bullet;
 
     if (!obj)
         return;
-    b = obj->object;
+    bullet = obj->object;
     obj->pos_x = player->pos_x;
     obj->pos_y = player->pos_y;
-    b->ttl = BULLET_TTL;
-    b->angle = plane->angle;
-    b->speed = BULLET_SPEED;
-    b->vel_x = cosf(b->angle) * b->speed + plane->vel_x;
-    b->vel_y = sinf(b->angle) * b->speed + plane->vel_y;
+    bullet->ttl = BULLET_TTL;
+    bullet->angle = plane->angle;
+    bullet->speed = BULLET_SPEED;
+    bullet->vel_x = cosf(bullet->angle) * bullet->speed + plane->vel_x;
+    bullet->vel_y = sinf(bullet->angle) * bullet->speed + plane->vel_y;
+    bullet->hostile = 0;
 }
 
 void bullet_fire(struct sfml_info *prog, struct game_info *game)
@@ -59,15 +60,15 @@ void bullet_fire(struct sfml_info *prog, struct game_info *game)
 void bullet_logic(struct sfml_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
-    struct bullet *b = self->object;
+    struct bullet *bullet = self->object;
     const float dt = 1.0f / 60.0f;
 
     (void)prog;
-    self->pos_x += b->vel_x * dt;
-    self->pos_y += b->vel_y * dt;
-    b->ttl--;
-    if (b->ttl <= 0)
-        remove_object(game, self);
+    self->pos_x += bullet->vel_x * dt;
+    self->pos_y += bullet->vel_y * dt;
+    bullet->ttl--;
+    if (bullet->ttl <= 0)
+        destroy_bullet(game, self);
 }
 
 void bullet_render(struct sfml_info *prog, struct game_info *game)

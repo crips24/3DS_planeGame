@@ -63,5 +63,7 @@ void tick(struct sfml_info *prog, struct game_info *game)
         sfTime_asMilliseconds(game->tick_speed)){
         sfClock_restart(game->clock);
         run_logic(prog, game);
+        if (sfKeyboard_isKeyPressed(sfKeyTab))
+            enemy_spawn(prog, game);
     }
 }

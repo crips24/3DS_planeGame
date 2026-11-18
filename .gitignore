@@ -39,4 +39,4 @@ llvm.sh*
 check.sh
 include/my.h
 
-.aseprite
+*.aseprite

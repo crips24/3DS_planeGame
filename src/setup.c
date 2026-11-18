@@ -104,13 +104,13 @@ static gameobject_t *create_specs(int type, int object_attributes[4],
 void link_object_stuff(gameobject_t *object, int object_attributes[4])
 {
     void (*render_functions[])(struct sfml_info *, struct game_info *) = {
-        cloud_render, player_render, dummy_render, bullet_render
+        cloud_render, player_render, enemy_render, bullet_render
     };
     void (*free_functions[])(struct sfml_info *, gameobject_t *) = {
         dummy_free, dummy_free, dummy_free, dummy_free
     };
     void (*logic_functions[])(struct sfml_info *, struct game_info *) = {
-        dummy_logic, player_logic, dummy_logic, bullet_logic
+        dummy_logic, player_logic, enemy_logic, bullet_logic
     };
     int type = object_attributes[3];
 
@@ -126,7 +126,7 @@ void setup_objects(struct game_info *game)
 {
     const char *files[] = {
         "assets/player/plane", "assets/cloud/cloud",
-        "assets/bullet/bullet", NULL
+        "assets/bullet/bullet", "assets/enemy/enemy", NULL
     };
     int object_attributes[4];
     gameobject_t *object;
@@ -147,7 +147,7 @@ static int init_instance(gameobject_t *object, gameobject_t *tmpl, int type)
 {
     *object = *tmpl;
     object->sprite.sprite = sfSprite_copy(tmpl->sprite.sprite);
-    object->object = calloc(1, object_size(type));
+    object->object = malloc(object_size(type));
     if (!object->sprite.sprite || !object->object) {
         free(object->object);
         return 84;

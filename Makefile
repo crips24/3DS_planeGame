@@ -8,7 +8,8 @@
 NAME = myhunter
 LIBPATH = lib/libmy.a
 CC = epiclang
-FLAGS = -Llib -lmy -lm -Wall -Wextra -lcsfml-graphics -lcsfml-window -lcsfml-system -g
+FLAGS =  -Wall -Wextra
+LIBS = -Llib -lmy -lm -lcsfml-graphics -lcsfml-window -lcsfml-system
 INCLUDE = -Iinclude
 OBJ_DIR = obj
 
@@ -20,17 +21,18 @@ SRC = 	src/main.c \
 		src/objects/player/player.c \
 		src/objects/bullet/bullet.c \
 		src/objects/cloud/cloud.c \
+		src/objects/enemy/enemy.c
 
-OBJ = $(SRC:./src/%.c=$(OBJ_DIR)/%.o)
+OBJ = $(SRC:src/%.c=$(OBJ_DIR)/%.o)
 
 all: $(NAME) 
 $(NAME) : $(LIBPATH) $(OBJ)
-	$(CC) -o $(NAME) $(OBJ) $(FLAGS) $(INCLUDE)
+	$(CC) -o $(NAME) $(OBJ) $(LIBS) $(FLAGS) $(INCLUDE)
 
 $(LIBPATH):
 	make -C lib/my
 
-$(OBJ_DIR)/%.o: ./src/%.c
+$(OBJ_DIR)/%.o: src/%.c
 	@mkdir -p $(dir $@)
 	$(CC) -c $< -o $@ $(FLAGS) $(INCLUDE)
 

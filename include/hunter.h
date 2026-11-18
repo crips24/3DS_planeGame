@@ -15,9 +15,11 @@
     #define DRAG 0.6f
     #define PI 3.14159265f
     #define LATERAL_DAMP 8.0f
-    #define BULLET_TTL 300
+    #define BULLET_TTL 30
     #define BULLET_SPEED 600.f
     #define NUM_CLOUD 500
+    #define DT 1.0f / 60.0f
+    #define MIN_ANGLE (5 * PI / 180.f)
 
 struct sprite_data {
     sfTexture *texture;
@@ -54,6 +56,7 @@ struct bullet {
     float vel_x;
     float vel_y;
     float speed;
+    int hostile;
 };
 
 struct player {
@@ -72,11 +75,14 @@ struct player {
 struct enemy {
     int health;
     int ammo;
-    int flares;
+    int fire_cooldown;
     int missiles;
     float rot_rate;
     float max_speed;
     float acceleration;
+    float angle;
+    float vel_x;
+    float vel_y;
 };
 
 struct sfml_info {
@@ -104,6 +110,7 @@ struct game_info {
     int map_height;
     int nb_types;
     int nb_objects;
+    int nb_enemies;
 };
 
 
@@ -137,5 +144,10 @@ void player_render(struct sfml_info *prog, struct game_info *game);
 void bullet_fire(struct sfml_info *prog, struct game_info *game);
 void bullet_logic(struct sfml_info *prog, struct game_info *game);
 void bullet_render(struct sfml_info *prog, struct game_info *game);
+
+void enemy_spawn(struct sfml_info *prog, struct game_info *game);
+void enemy_logic(struct sfml_info *prog, struct game_info *game);
+void enemy_render(struct sfml_info *prog, struct game_info *game);
+
 
 #endif

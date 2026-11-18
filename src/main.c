@@ -34,6 +34,7 @@ void render(struct sfml_info *prog, struct game_info *game)
         size.x = (float)prog->event.size.width;
         size.y = (float)prog->event.size.height;
         sfView_setSize(prog->camera, size);
+        sfView_zoom(prog->camera, 0.25f);
     }
 }
 
@@ -71,7 +72,6 @@ static void spawn_start_objects(struct game_info *game)
 {
     gameobject_t *player = create_object(game, 1);
 
-    create_object(game, 0);
     if (player)
         player_setup(player->object);
     spawn_clouds(game);
@@ -86,7 +86,8 @@ static void setup(struct sfml_info *prog, struct game_info *game)
     prog->height = 800;
     prog->window = sfRenderWindow_create(mode, "snek",
         sfResize | sfClose, NULL);
-    prog->camera = sfView_createFromRect((sfFloatRect){0, 0, 400, 400});
+    prog->camera = sfView_createFromRect((sfFloatRect){0, 0, 800, 800});
+    sfView_zoom(prog->camera, 0.25f);
     setup_objects(game);
     game->lost = 0;
     game->tick_speed = sfSeconds((float)1 / 60);
@@ -94,6 +95,7 @@ static void setup(struct sfml_info *prog, struct game_info *game)
     game->map_width = 4000;
     game->map_height = 4000;
     spawn_start_objects(game);
+    enemy_spawn(prog, game);
 }
 
 int main(int argc, char **argv)

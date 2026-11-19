@@ -10,13 +10,15 @@
 #include <stdio.h>
 #include <string.h>
 #include "hunter.h"
+#include "libmy/computeutils.h"
 #include "libmy/printf.h"
 
 static size_t object_size(int type)
 {
     size_t sizes[] = {
         sizeof(struct lambda), sizeof(struct player),
-        sizeof(struct enemy), sizeof(struct bullet)
+        sizeof(struct enemy), sizeof(struct bullet),
+        sizeof(struct smoke), sizeof(struct missile)
     };
 
     return sizes[type];
@@ -25,17 +27,22 @@ static size_t object_size(int type)
 static int read_object_file(const char *filename, int specs[4])
 {
     FILE *file = fopen(filename, "r");
+    char *line = NULL;
+    size_t len = 0;
+    ssize_t nread;
+    int i = 0;
 
     if (!file)
         return 84;
-    for (int i = 0; i < 4; i++) {
-        if (fscanf(file, "%d", &specs[i]) != 1) {
-            fclose(file);
-            return 84;
-        }
+    nread = getline(&line, &len, file);
+    while (i < 4 && nread != -1) {
+        specs[i] = my_getnbr(line + 8);
+        i++;
+        nread = getline(&line, &len, file);
     }
+    free(line);
     fclose(file);
-    return 0;
+    return (i == 4) ? 0 : 84;
 }
 
 static sfTexture *load_texture(const char *filename)
@@ -62,8 +69,9 @@ static int init_sprite_data(gameobject_t *object,
     int object_attributes[4], const char *filename)
 {
     object->sprite.texture = load_texture(filename);
-    if (!object->sprite.texture)
+    if (!object->sprite.texture){
         return 84;
+    }
     object->sprite.sprite = sfSprite_create();
     if (!object->sprite.sprite) {
         sfTexture_destroy(object->sprite.texture);
@@ -104,13 +112,16 @@ static gameobject_t *create_specs(int type, int object_attributes[4],
 void link_object_stuff(gameobject_t *object, int object_attributes[4])
 {
     void (*render_functions[])(struct sfml_info *, struct game_info *) = {
-        cloud_render, player_render, enemy_render, bullet_render
+        cloud_render, player_render, enemy_render, bullet_render,
+        smoke_render, missile_render
     };
     void (*free_functions[])(struct sfml_info *, gameobject_t *) = {
-        dummy_free, dummy_free, dummy_free, dummy_free
+        cloud_free, player_free, enemy_free, bullet_free,
+        smoke_free, missile_free
     };
     void (*logic_functions[])(struct sfml_info *, struct game_info *) = {
-        dummy_logic, player_logic, enemy_logic, bullet_logic
+        dummy_logic, player_logic, enemy_logic, bullet_logic,
+        smoke_logic, missile_logic
     };
     int type = object_attributes[3];
 
@@ -126,7 +137,8 @@ void setup_objects(struct game_info *game)
 {
     const char *files[] = {
         "assets/player/plane", "assets/cloud/cloud",
-        "assets/bullet/bullet", "assets/enemy/enemy", NULL
+        "assets/bullet/bullet", "assets/enemy/enemy",
+        "assets/smoke/smoke", "assets/missile/missile", NULL
     };
     int object_attributes[4];
     gameobject_t *object;
@@ -160,8 +172,10 @@ gameobject_t *create_object(struct game_info *game, int type)
     gameobject_t *tmpl = game->object_types[type];
     gameobject_t *object = NULL;
 
-    if (!tmpl || game->nb_objects >= 1024)
+    if (!tmpl || game->nb_objects >= 8192){
+        my_printf("object array full !!\n");
         return NULL;
+    }
     object = malloc(sizeof(gameobject_t));
     if (!object)
         return NULL;

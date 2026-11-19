@@ -50,6 +50,10 @@ struct lambda {
 
 };
 
+struct smoke {
+    int ttl;
+};
+
 struct bullet {
     float ttl;
     float angle;
@@ -60,9 +64,10 @@ struct bullet {
 };
 
 struct player {
+    gameobject_t **target;
     int health;
     int ammo;
-    int flares;
+    int smoke_delay;
     int missiles;
     float rot_rate;
     float max_speed;
@@ -85,6 +90,19 @@ struct enemy {
     float vel_y;
 };
 
+struct missile {
+    int ammo;
+    int missiles;
+    float speed;
+    float rot_rate;
+    float max_speed;
+    float acceleration;
+    float angle;
+    float vel_x;
+    float vel_y;
+    int ttl;
+};
+
 struct sfml_info {
     int width;
     int height;
@@ -98,7 +116,7 @@ struct sfml_info {
 
 struct game_info {
     gameobject_t *object_types[256];
-    gameobject_t *objects[1024];
+    gameobject_t *objects[8192];
     gameobject_t *current;
     sfClock *clock;
     int lost;
@@ -134,20 +152,32 @@ void tick(struct sfml_info *prog, struct game_info *game);
 
 void cloud_render(struct sfml_info *prog, struct game_info *game);
 void spawn_clouds(struct game_info *game);
-
+void cloud_free(struct sfml_info *prog, gameobject_t *self);
 
 void player_setup(struct player *p);
 void player_logic(struct sfml_info *prog, struct game_info *game);
 void player_render(struct sfml_info *prog, struct game_info *game);
-
+void player_free(struct sfml_info *prog, gameobject_t *self);
 
 void bullet_fire(struct sfml_info *prog, struct game_info *game);
 void bullet_logic(struct sfml_info *prog, struct game_info *game);
 void bullet_render(struct sfml_info *prog, struct game_info *game);
+void bullet_free(struct sfml_info *prog, gameobject_t *self);
 
 void enemy_spawn(struct sfml_info *prog, struct game_info *game);
 void enemy_logic(struct sfml_info *prog, struct game_info *game);
 void enemy_render(struct sfml_info *prog, struct game_info *game);
+void enemy_free(struct sfml_info *prog, gameobject_t *self);
+
+void spawn_smoke(struct game_info *game);
+void smoke_logic(struct sfml_info *prog, struct game_info *game);
+void smoke_render(struct sfml_info *prog, struct game_info *game);
+void smoke_free(struct sfml_info *prog, gameobject_t *self);
+
+void missile_spawn(struct sfml_info *prog, struct game_info *game);
+void missile_logic(struct sfml_info *prog, struct game_info *game);
+void missile_render(struct sfml_info *prog, struct game_info *game);
+void missile_free(struct sfml_info *prog, gameobject_t *self);
 
 
 #endif

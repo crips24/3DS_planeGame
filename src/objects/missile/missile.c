@@ -1,0 +1,157 @@
+/*
+** EPITECH PROJECT, 2026
+** hutner
+** File description:
+** bullets
+*/
+
+#include <SFML/Graphics.h>
+#include <SFML/Graphics/Sprite.h>
+#include <SFML/Graphics/Types.h>
+#include <SFML/System/Clock.h>
+#include <SFML/System/Time.h>
+#include <SFML/System/Types.h>
+#include <SFML/Window/Keyboard.h>
+#include <math.h>
+#include <stdarg.h>
+#include <fcntl.h>
+#include "hunter.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include "libmy/printf.h"
+
+static void destroy_missile(struct game_info *game, gameobject_t *obj)
+{
+    int i = 0;
+
+    while (game->objects[i] != obj)
+        i++;
+    sfSprite_destroy(obj->sprite.sprite);
+    free(obj->object);
+    free(obj);
+    for (; game->objects[i]; i++)
+        game->objects[i] = game->objects[i + 1];
+    game->nb_objects--;
+}
+
+void missile_free(struct sfml_info *prog, gameobject_t *self)
+{
+    (void)prog;
+    sfSprite_destroy(self->sprite.sprite);
+    free(self->object);
+    free(self);
+}
+
+static float wrap_angle(float a)
+{
+    while (a > PI)
+        a -= 2.f * PI;
+    while (a < -PI)
+        a += 2.f * PI;
+    return a;
+}
+
+void missile_spawn(struct sfml_info *prog, struct game_info *game)
+{
+    gameobject_t *obj = create_object(game, 5);
+    struct missile *missile;
+    gameobject_t *player_object = game->objects[0];
+    struct player *player = player_object->object;
+
+    (void)prog;
+    if (!obj)
+        return;
+    missile = obj->object;
+    obj->pos_x = player_object->pos_x;
+    obj->pos_y = player_object->pos_y;
+    missile->angle = 0.f;
+    missile->angle = player->angle;
+    missile->vel_x = cosf(missile->angle) * missile->speed + player->vel_x;
+    missile->vel_y = sinf(missile->angle) * missile->speed + player->vel_y;
+    missile->rot_rate = 15.0f;
+    missile->acceleration = 1720.f;
+    missile->max_speed = 225.f;
+}
+
+static void missile_move(gameobject_t *self,
+    struct missile *missile, float angle_diff)
+{
+    float to_turn = 0.f;
+    float speed = 0.f;
+
+    if (fabsf(angle_diff) > MIN_ANGLE) {
+        to_turn = fminf(missile->rot_rate * DT, fabsf(angle_diff));
+        missile->angle += (angle_diff > 0.f) ? to_turn : -to_turn;
+        missile->angle = wrap_angle(missile->angle);
+    }
+    missile->vel_x += cosf(missile->angle) * missile->acceleration * DT;
+    missile->vel_y += sinf(missile->angle) * missile->acceleration * DT;
+    speed = sqrtf(missile->vel_x *
+        missile->vel_x + missile->vel_y * missile->vel_y);
+    if (speed > missile->max_speed) {
+        missile->vel_x *= missile->max_speed / speed;
+        missile->vel_y *= missile->max_speed / speed;
+    }
+    self->pos_x += missile->vel_x * DT;
+    self->pos_y += missile->vel_y * DT;
+}
+
+static void check_collision(gameobject_t *self,
+    struct game_info *game, struct sfml_info *prog)
+{
+    struct missile *missile = self->object;
+    gameobject_t *target;
+    int i;
+    sfFloatRect missile_bounds;
+    sfFloatRect target_bounds;
+    sfFloatRect overlap;
+
+    (void)prog;
+    missile_bounds = sfSprite_getGlobalBounds(self->sprite.sprite);
+    for (i = 0; i < game->nb_objects; i++) {
+        target = game->objects[i];
+        if (target->type != 2)
+            continue;
+        target_bounds = sfSprite_getGlobalBounds(target->sprite.sprite);
+        if (!sfFloatRect_intersects(&missile_bounds, &target_bounds, &overlap))
+            continue;
+        ((struct enemy *)target->object)->health = 0;
+        missile->ttl = 0;
+        break;
+    }
+}
+
+void missile_logic(struct sfml_info *prog, struct game_info *game)
+{
+    gameobject_t *self = game->current;
+    struct missile *missile = self->object;
+    gameobject_t *target_object =
+        *(((struct player *)(game->objects[0]->object))->target);
+    float distance_x = 0;
+    float distance_y = 0;
+    float angle_diff = 0;
+
+    if (target_object == NULL)
+        return;
+    missile->ttl--;
+    distance_x = target_object->pos_x - self->pos_x;
+    distance_y = target_object->pos_y - self->pos_y;
+    angle_diff =
+        wrap_angle(atan2f(distance_y, distance_x) - missile->angle);
+    missile_move(self, missile, angle_diff);
+    spawn_smoke(game);
+    check_collision(self, game, prog);
+    if (missile->ttl == 0)
+        destroy_missile(game, self);
+}
+
+void missile_render(struct sfml_info *prog, struct game_info *game)
+{
+    gameobject_t *self = game->current;
+    struct missile *missile = self->object;
+    sfSprite *sprite = self->sprite.sprite;
+
+    sfSprite_setPosition(sprite, (sfVector2f){self->pos_x, self->pos_y});
+    sfSprite_setRotation(sprite, missile->angle * 180.f / PI);
+    sfRenderWindow_drawSprite(prog->window, sprite, NULL);
+}

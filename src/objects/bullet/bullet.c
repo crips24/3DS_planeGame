@@ -12,6 +12,15 @@
 #include <math.h>
 #include <stdlib.h>
 #include "hunter.h"
+#include "libmy.h"
+
+void bullet_free(struct sfml_info *prog, gameobject_t *self)
+{
+    (void)prog;
+    sfSprite_destroy(self->sprite.sprite);
+    free(self->object);
+    free(self);
+}
 
 static void destroy_bullet(struct game_info *game, gameobject_t *obj)
 {
@@ -57,6 +66,50 @@ void bullet_fire(struct sfml_info *prog, struct game_info *game)
         spawn_bullet(game, player);
 }
 
+static void check_enemy(gameobject_t *self, struct game_info *game)
+{
+    struct bullet *bullet = self->object;
+    gameobject_t *target;
+    int i;
+    sfFloatRect bullet_bounds;
+    sfFloatRect target_bounds;
+    sfFloatRect overlap;
+
+    bullet_bounds = sfSprite_getGlobalBounds(self->sprite.sprite);
+    for (i = 0; i < game->nb_objects; i++) {
+        target = game->objects[i];
+        if (target->type != 2)
+            continue;
+        target_bounds = sfSprite_getGlobalBounds(target->sprite.sprite);
+        if (!sfFloatRect_intersects(&bullet_bounds, &target_bounds, &overlap))
+            continue;
+        ((struct enemy *)target->object)->health--;
+        bullet->ttl = 0;
+        break;
+    }
+}
+
+static void check_collision(gameobject_t *self, struct game_info *game)
+{
+    struct bullet *bullet = self->object;
+    gameobject_t *player_obj = game->objects[0];
+    struct player *player = player_obj->object;
+    sfFloatRect bullet_bounds;
+    sfFloatRect target_bounds;
+    sfFloatRect overlap;
+
+    if (bullet->hostile == 1) {
+        bullet_bounds = sfSprite_getGlobalBounds(self->sprite.sprite);
+        target_bounds = sfSprite_getGlobalBounds(player_obj->sprite.sprite);
+        if (!sfFloatRect_intersects(&bullet_bounds, &target_bounds, &overlap))
+            return;
+        player->health--;
+        bullet->ttl = 0;
+        return;
+    }
+    check_enemy(self, game);
+}
+
 void bullet_logic(struct sfml_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
@@ -68,7 +121,8 @@ void bullet_logic(struct sfml_info *prog, struct game_info *game)
     self->pos_y += bullet->vel_y * dt;
     bullet->ttl--;
     if (bullet->ttl <= 0)
-        destroy_bullet(game, self);
+        return destroy_bullet(game, self);
+    check_collision(self, game);
 }
 
 void bullet_render(struct sfml_info *prog, struct game_info *game)

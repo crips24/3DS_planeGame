@@ -17,17 +17,28 @@
 #include <fcntl.h>
 #include "hunter.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include "libmy/printf.h"
 
+void player_free(struct sfml_info *prog, gameobject_t *self)
+{
+    (void)prog;
+    sfSprite_destroy(self->sprite.sprite);
+    free(self->object);
+    free(self);
+}
 
 void player_setup(struct player *plane)
 {
+    plane->health = 3;
     plane->angle = 0.f;
     plane->vel_x = 0.f;
     plane->vel_y = 0.f;
     plane->rot_rate = 6.0f;
     plane->acceleration = 1320.f;
     plane->max_speed = 220.f;
+    plane->smoke_delay = 0;
+    plane->target = NULL;
 }
 
 static void angle_to_frame(float angle, int *frame, float *residual)
@@ -56,7 +67,7 @@ void player_render(struct sfml_info *prog, struct game_info *game)
     sfRenderWindow_drawSprite(prog->window, sprite, NULL);
 }
 
-int player_controls(struct player *plane)
+static int player_controls(struct player *plane)
 {
     int thrusting = sfKeyboard_isKeyPressed(sfKeyZ);
 
@@ -75,7 +86,8 @@ int player_controls(struct player *plane)
     return thrusting;
 }
 
-static void latteral_mov(struct player *plane, int *thrusting)
+static void latteral_mov(struct game_info *game,
+    struct player *plane, int *thrusting)
 {
     float side_x = 0.f;
     float side_y = 0.f;
@@ -91,7 +103,43 @@ static void latteral_mov(struct player *plane, int *thrusting)
         side_y *= expf(-LATERAL_DAMP * DT);
         plane->vel_x = forward * cx + side_x;
         plane->vel_y = forward * cy + side_y;
+        spawn_smoke(game);
     }
+}
+
+static gameobject_t **find_closest_enemy(struct game_info *game,
+    gameobject_t *self)
+{
+    float closest_dist = 1000000000;
+    float curr_dist = 0;
+    float distance_x = 0;
+    float distance_y = 0;
+    gameobject_t **found = NULL;
+
+    for (int i = 1; game->objects[i] != NULL; i++){
+        if (game->objects[i]->type != 2)
+            continue;
+        distance_x = game->objects[i]->pos_x - self->pos_x;
+        distance_y = game->objects[i]->pos_y - self->pos_y;
+        curr_dist = sqrtf(distance_x * distance_x + distance_y * distance_y);
+        if (curr_dist < closest_dist){
+            closest_dist = curr_dist;
+            found = &game->objects[i];
+        }
+    }
+    return found;
+}
+
+static void radar(struct sfml_info *prog, struct game_info *game)
+{
+    gameobject_t *self = game->objects[0];
+    struct player *plane = self->object;
+    if ((plane->target == NULL)|| (*plane->target == NULL)){
+        my_printf("je cherche !\n");
+        plane->target = find_closest_enemy(game, self);
+    }
+    if (sfKeyboard_isKeyPressed(sfKeyLShift))
+        missile_spawn(prog, game);
 }
 
 void player_logic(struct sfml_info *prog, struct game_info *game)
@@ -103,7 +151,7 @@ void player_logic(struct sfml_info *prog, struct game_info *game)
 
     (void)prog;
     thrusting = player_controls(plane);
-    latteral_mov(plane, &thrusting);
+    latteral_mov(game, plane, &thrusting);
     if (!thrusting)
         plane->vel_y += GRAVITY * DT;
     plane->vel_y *= powf(DRAG, DT);
@@ -115,4 +163,5 @@ void player_logic(struct sfml_info *prog, struct game_info *game)
     self->pos_x += plane->vel_x * DT;
     self->pos_y += plane->vel_y * DT;
     bullet_fire(prog, game);
+    radar(prog, game);
 }

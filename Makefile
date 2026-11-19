@@ -8,7 +8,7 @@
 NAME = myhunter
 LIBPATH = lib/libmy.a
 CC = epiclang
-FLAGS =  -Wall -Wextra
+FLAGS =  -Wall -Wextra -g 
 LIBS = -Llib -lmy -lm -lcsfml-graphics -lcsfml-window -lcsfml-system
 INCLUDE = -Iinclude
 OBJ_DIR = obj
@@ -21,7 +21,9 @@ SRC = 	src/main.c \
 		src/objects/player/player.c \
 		src/objects/bullet/bullet.c \
 		src/objects/cloud/cloud.c \
-		src/objects/enemy/enemy.c
+		src/objects/enemy/enemy.c \
+		src/objects/smoke/smoke.c \
+		src/objects/missile/missile.c
 
 OBJ = $(SRC:src/%.c=$(OBJ_DIR)/%.o)
 

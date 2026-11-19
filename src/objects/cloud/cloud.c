@@ -18,6 +18,14 @@
 #include "libmy/printf.h"
 #include <stdlib.h>
 
+void cloud_free(struct sfml_info *prog, gameobject_t *self)
+{
+    (void)prog;
+    sfSprite_destroy(self->sprite.sprite);
+    free(self->object);
+    free(self);
+}
+
 void spawn_clouds(struct game_info *game)
 {
     gameobject_t *cloud = NULL;

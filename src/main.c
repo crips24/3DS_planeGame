@@ -19,6 +19,7 @@
 #include <fcntl.h>
 #include "hunter.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include "libmy/printf.h"
 
 //sfView_setCenter(prog->camera, (sfVector2f){size.x / 2.f, size.y / 2.f});
@@ -58,6 +59,21 @@ void loop(struct sfml_info *prog, struct game_info *game)
     }
 }
 
+static void free_templates(struct game_info *game)
+{
+    gameobject_t *tmpl = NULL;
+
+    for (int i = 0; i < 256; i++) {
+        tmpl = game->object_types[i];
+        if (!tmpl)
+            continue;
+        sfSprite_destroy(tmpl->sprite.sprite);
+        sfTexture_destroy(tmpl->sprite.texture);
+        free(tmpl->object);
+        free(tmpl);
+    }
+}
+
 static void free_everyhting(struct sfml_info *prog, struct game_info *game)
 {
     sfClock_destroy(prog->clock);
@@ -66,6 +82,7 @@ static void free_everyhting(struct sfml_info *prog, struct game_info *game)
     for (int i = 0; game->objects[i]; i++){
         game->objects[i]->free(prog, game->objects[i]);
     }
+    free_templates(game);
 }
 
 static void spawn_start_objects(struct game_info *game)

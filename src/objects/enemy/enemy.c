@@ -8,6 +8,7 @@
 #include <SFML/Graphics.h>
 #include <SFML/Graphics/Sprite.h>
 #include <SFML/Graphics/Types.h>
+#include <SFML/System/Buffer.h>
 #include <SFML/System/Clock.h>
 #include <SFML/System/Time.h>
 #include <SFML/System/Types.h>
@@ -20,6 +21,30 @@
 #include <stdlib.h>
 #include "libmy/printf.h"
 
+static void destroy_enemy(struct game_info *game, gameobject_t **obj_ptr)
+{
+    int i = 0;
+    gameobject_t *obj = *obj_ptr;
+
+    while (game->objects[i] != obj)
+        i++;
+    sfSprite_destroy(obj->sprite.sprite);
+    free(obj->object);
+    obj->object = NULL;
+    free(obj);
+    *obj_ptr = NULL;
+    for (; game->objects[i]; i++)
+        game->objects[i] = game->objects[i + 1];
+    game->nb_objects--;
+}
+
+void enemy_free(struct sfml_info *prog, gameobject_t *self)
+{
+    (void)prog;
+    sfSprite_destroy(self->sprite.sprite);
+    free(self->object);
+    free(self);
+}
 
 static float wrap_angle(float a)
 {
@@ -49,7 +74,6 @@ static void spawn_enemy_bullet(struct game_info *game, gameobject_t *enemy_obj,
     bullet->hostile = 1;
 }
 
-
 void enemy_spawn(struct sfml_info *prog, struct game_info *game)
 {
     gameobject_t *obj = create_object(game, 2);
@@ -59,8 +83,7 @@ void enemy_spawn(struct sfml_info *prog, struct game_info *game)
     if (!obj)
         return;
     enemy = obj->object;
-    // obj->pos_x = 100;
-    // obj->pos_y = 100;
+    enemy->health = 3;
     obj->pos_x = rand() % 400;
     obj->pos_y = rand() % 400;
     enemy->angle = 0.f;
@@ -73,12 +96,13 @@ void enemy_spawn(struct sfml_info *prog, struct game_info *game)
     enemy->max_speed = 180.f;
 }
 
-static void enemy_move(gameobject_t *self,
-    struct enemy *enemy, float angle_diff)
+static void enemy_movement(struct enemy *enemy, float angle_diff)
 {
     float to_turn = 0.f;
     float speed = 0.f;
 
+    if (enemy->health <= 0)
+        return;
     if (fabsf(angle_diff) > MIN_ANGLE) {
         to_turn = fminf(enemy->rot_rate * DT, fabsf(angle_diff));
         enemy->angle += (angle_diff > 0.f) ? to_turn : -to_turn;
@@ -91,7 +115,20 @@ static void enemy_move(gameobject_t *self,
         enemy->vel_x *= enemy->max_speed / speed;
         enemy->vel_y *= enemy->max_speed / speed;
     }
-    self->pos_x += enemy->vel_x * DT;
+}
+
+static void check_dead(struct sfml_info *prog,
+    struct game_info *game, gameobject_t *self)
+{
+    struct enemy *enemy = self->object;
+
+    (void)prog;
+    if (enemy->health <= 0){
+        spawn_smoke(game);
+        enemy->max_speed--;
+    }
+    if (enemy->max_speed <= 140)
+        destroy_enemy(game, &self);
 }
 
 void enemy_logic(struct sfml_info *prog, struct game_info *game)
@@ -105,16 +142,17 @@ void enemy_logic(struct sfml_info *prog, struct game_info *game)
     float angle_diff =
         wrap_angle(atan2f(distance_y, distance_x) - enemy->angle);
 
-    (void)prog;
     if (enemy->fire_cooldown > 0)
         enemy->fire_cooldown--;
-    enemy_move(self, enemy, angle_diff);
+    enemy_movement(enemy, angle_diff);
+    self->pos_x += enemy->vel_x * DT;
     self->pos_y += enemy->vel_y * DT;
     if (dist < 300. && fabsf(angle_diff) <= MIN_ANGLE
         && enemy->fire_cooldown == 0) {
         spawn_enemy_bullet(game, self, enemy);
         enemy->fire_cooldown = 60;
     }
+    check_dead(prog, game, self);
 }
 
 void enemy_render(struct sfml_info *prog, struct game_info *game)

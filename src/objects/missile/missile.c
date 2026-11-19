@@ -65,7 +65,7 @@ static void missile_setup(struct game_info *game, struct missile_s *missile)
     missile->angle = player->angle;
     missile->vel_x = cosf(missile->angle) + player->vel_x;
     missile->vel_y = sinf(missile->angle) + player->vel_y;
-    missile->ttl = 0;
+    missile->ttl = 600;
 }
 
 void missile_spawn(struct sfml_info *prog, struct game_info *game)
@@ -135,22 +135,22 @@ void missile_logic(struct sfml_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
     struct missile_s *missile = self->object;
-    float distance_x = 0;
-    float distance_y = 0;
     float angle_diff = 0;
 
-    if ((!missile->target) || (missile->target != *missile->target_ptr))
-        return;
     missile->ttl--;
-    distance_x = missile->target->pos_x - self->pos_x;
-    distance_y = missile->target->pos_y - self->pos_y;
-    angle_diff =
-        wrap_angle(atan2f(distance_y, distance_x) - missile->angle);
-    missile_move(self, missile, angle_diff);
+    if (missile->ttl <= 0)
+        return destroy_missile(game, self);
     spawn_smoke(game);
+    if ((!missile->target) || (missile->target != *missile->target_ptr)){
+        self->pos_x += missile->vel_x * DT;
+        self->pos_y += missile->vel_y * DT;
+        return;
+    }
+    angle_diff =
+        wrap_angle(atan2f(missile->target->pos_y - self->pos_y,
+            missile->target->pos_x - self->pos_x) - missile->angle);
+    missile_move(self, missile, angle_diff);
     check_collision(self, game, prog);
-    if (missile->ttl == 0)
-        destroy_missile(game, self);
 }
 
 void missile_render(struct sfml_info *prog, struct game_info *game)

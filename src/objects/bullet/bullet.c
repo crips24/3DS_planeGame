@@ -39,7 +39,7 @@ static void destroy_bullet(struct game_info *game, gameobject_t *obj)
 static void spawn_bullet(struct game_info *game, gameobject_t *player)
 {
     gameobject_t *obj = create_object(game, 3);
-    struct player *plane = player->object;
+    struct player_s *plane = player->object;
     struct bullet *bullet;
 
     if (!obj)
@@ -93,7 +93,7 @@ static void check_collision(gameobject_t *self, struct game_info *game)
 {
     struct bullet *bullet = self->object;
     gameobject_t *player_obj = game->objects[0];
-    struct player *player = player_obj->object;
+    struct player_s *player = player_obj->object;
     sfFloatRect bullet_bounds;
     sfFloatRect target_bounds;
     sfFloatRect overlap;

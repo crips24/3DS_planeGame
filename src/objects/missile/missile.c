@@ -51,12 +51,28 @@ static float wrap_angle(float a)
     return a;
 }
 
+static void missile_setup(struct game_info *game, struct missile_s *missile)
+{
+    gameobject_t *player_object = game->objects[0];
+    struct player_s *player = player_object->object;
+
+    missile->target_ptr = player->target_ptr;
+    missile->target = missile->target_ptr == NULL ? NULL : *missile->target_ptr;
+    missile->rot_rate = 15.0f;
+    missile->max_speed = 225.f;
+    missile->acceleration = 1720.f;
+    missile->angle = 0.f;
+    missile->angle = player->angle;
+    missile->vel_x = cosf(missile->angle) + player->vel_x;
+    missile->vel_y = sinf(missile->angle) + player->vel_y;
+    missile->ttl = 0;
+}
+
 void missile_spawn(struct sfml_info *prog, struct game_info *game)
 {
     gameobject_t *obj = create_object(game, 5);
-    struct missile *missile;
+    struct missile_s *missile;
     gameobject_t *player_object = game->objects[0];
-    struct player *player = player_object->object;
 
     (void)prog;
     if (!obj)
@@ -64,17 +80,11 @@ void missile_spawn(struct sfml_info *prog, struct game_info *game)
     missile = obj->object;
     obj->pos_x = player_object->pos_x;
     obj->pos_y = player_object->pos_y;
-    missile->angle = 0.f;
-    missile->angle = player->angle;
-    missile->vel_x = cosf(missile->angle) * missile->speed + player->vel_x;
-    missile->vel_y = sinf(missile->angle) * missile->speed + player->vel_y;
-    missile->rot_rate = 15.0f;
-    missile->acceleration = 1720.f;
-    missile->max_speed = 225.f;
+    missile_setup(game, missile);
 }
 
 static void missile_move(gameobject_t *self,
-    struct missile *missile, float angle_diff)
+    struct missile_s *missile, float angle_diff)
 {
     float to_turn = 0.f;
     float speed = 0.f;
@@ -99,7 +109,7 @@ static void missile_move(gameobject_t *self,
 static void check_collision(gameobject_t *self,
     struct game_info *game, struct sfml_info *prog)
 {
-    struct missile *missile = self->object;
+    struct missile_s *missile = self->object;
     gameobject_t *target;
     int i;
     sfFloatRect missile_bounds;
@@ -124,18 +134,16 @@ static void check_collision(gameobject_t *self,
 void missile_logic(struct sfml_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
-    struct missile *missile = self->object;
-    gameobject_t *target_object =
-        *(((struct player *)(game->objects[0]->object))->target);
+    struct missile_s *missile = self->object;
     float distance_x = 0;
     float distance_y = 0;
     float angle_diff = 0;
 
-    if (target_object == NULL)
+    if ((!missile->target) || (missile->target != *missile->target_ptr))
         return;
     missile->ttl--;
-    distance_x = target_object->pos_x - self->pos_x;
-    distance_y = target_object->pos_y - self->pos_y;
+    distance_x = missile->target->pos_x - self->pos_x;
+    distance_y = missile->target->pos_y - self->pos_y;
     angle_diff =
         wrap_angle(atan2f(distance_y, distance_x) - missile->angle);
     missile_move(self, missile, angle_diff);
@@ -148,7 +156,7 @@ void missile_logic(struct sfml_info *prog, struct game_info *game)
 void missile_render(struct sfml_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
-    struct missile *missile = self->object;
+    struct missile_s *missile = self->object;
     sfSprite *sprite = self->sprite.sprite;
 
     sfSprite_setPosition(sprite, (sfVector2f){self->pos_x, self->pos_y});

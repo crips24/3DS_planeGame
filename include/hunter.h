@@ -63,8 +63,9 @@ struct bullet {
     int hostile;
 };
 
-struct player {
-    gameobject_t **target;
+struct player_s {
+    gameobject_t **target_ptr;
+    gameobject_t *target;
     int health;
     int ammo;
     int smoke_delay;
@@ -90,10 +91,9 @@ struct enemy {
     float vel_y;
 };
 
-struct missile {
-    int ammo;
-    int missiles;
-    float speed;
+struct missile_s {
+    gameobject_t **target_ptr;
+    gameobject_t *target;
     float rot_rate;
     float max_speed;
     float acceleration;
@@ -154,7 +154,7 @@ void cloud_render(struct sfml_info *prog, struct game_info *game);
 void spawn_clouds(struct game_info *game);
 void cloud_free(struct sfml_info *prog, gameobject_t *self);
 
-void player_setup(struct player *p);
+void player_setup(struct player_s *p);
 void player_logic(struct sfml_info *prog, struct game_info *game);
 void player_render(struct sfml_info *prog, struct game_info *game);
 void player_free(struct sfml_info *prog, gameobject_t *self);

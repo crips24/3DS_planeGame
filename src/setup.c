@@ -16,9 +16,9 @@
 static size_t object_size(int type)
 {
     size_t sizes[] = {
-        sizeof(struct lambda), sizeof(struct player),
+        sizeof(struct lambda), sizeof(struct player_s),
         sizeof(struct enemy), sizeof(struct bullet),
-        sizeof(struct smoke), sizeof(struct missile)
+        sizeof(struct smoke), sizeof(struct missile_s)
     };
 
     return sizes[type];

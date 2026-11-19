@@ -121,6 +121,8 @@ static gameobject_t **find_closest_enemy(struct game_info *game,
     for (int i = 1; game->objects[i] != NULL; i++){
         if (game->objects[i]->type != 2)
             continue;
+        if (((struct enemy *)(game->objects[i]->object))->health <= 0)
+            continue;
         distance_x = game->objects[i]->pos_x - self->pos_x;
         distance_y = game->objects[i]->pos_y - self->pos_y;
         curr_dist = sqrtf(distance_x * distance_x + distance_y * distance_y);

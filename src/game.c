@@ -31,7 +31,7 @@ static float clamp_axis(float target, float half_view, float map_size)
     return target;
 }
 
-void follow_object(struct sfml_info *prog, struct game_info *game,
+static void follow_object(struct sfml_info *prog, struct game_info *game,
     gameobject_t *object)
 {
     sfVector2f size = sfView_getSize(prog->camera);
@@ -56,6 +56,14 @@ void run_logic(struct sfml_info *prog, struct game_info *game)
     }
 }
 
+void render(struct sfml_info *prog, struct game_info *game)
+{
+    for (int i = 0; game->objects[i]; i++){
+        game->current = game->objects[i];
+        game->objects[i]->render(prog, game);
+    }
+}
+
 void tick(struct sfml_info *prog, struct game_info *game)
 {
     (void)prog;
@@ -65,5 +73,21 @@ void tick(struct sfml_info *prog, struct game_info *game)
         run_logic(prog, game);
         if (sfKeyboard_isKeyPressed(sfKeyTab))
             enemy_spawn(prog, game);
+    }
+}
+
+
+void game_loop(struct sfml_info *prog, struct game_info *game)
+{
+    tick(prog, game);
+    sfRenderWindow_clear(prog->window, sfBlack);
+    follow_object(prog, game, game->objects[0]);
+    sfRenderWindow_setView(prog->window, prog->camera);
+    render(prog, game);
+    game->elapsed_time = sfClock_getElapsedTime(game->clock);
+    sfRenderWindow_display(prog->window);
+    if (game->lost){
+        sfRenderWindow_close(prog->window);
+        my_printf("Game over!\n");
     }
 }

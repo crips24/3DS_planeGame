@@ -112,6 +112,7 @@ struct sfml_info {
     sfView *camera;
     int debug;
     int showfps;
+    int scene;
 };
 
 struct game_info {
@@ -144,9 +145,7 @@ void fps_print(struct sfml_info *prog, int *frames);
 void setup_objects(struct game_info *game);
 gameobject_t *create_object(struct game_info *game, int type);
 
-
-void follow_object(struct sfml_info *prog, struct game_info *game,
-    gameobject_t *object);
+void game_loop(struct sfml_info *prog, struct game_info *game);
 void tick(struct sfml_info *prog, struct game_info *game);
 
 

@@ -22,43 +22,6 @@
 #include <stdlib.h>
 #include "libmy/printf.h"
 
-//sfView_setCenter(prog->camera, (sfVector2f){size.x / 2.f, size.y / 2.f});
-void render(struct sfml_info *prog, struct game_info *game)
-{
-    sfVector2f size = {800, 800};
-
-    for (int i = 0; game->objects[i]; i++){
-        game->current = game->objects[i];
-        game->objects[i]->render(prog, game);
-    }
-    if (prog->event.type == sfEvtResized) {
-        size.x = (float)prog->event.size.width;
-        size.y = (float)prog->event.size.height;
-        sfView_setSize(prog->camera, size);
-        sfView_zoom(prog->camera, 0.25f);
-    }
-}
-
-void loop(struct sfml_info *prog, struct game_info *game)
-{
-    tick(prog, game);
-    sfRenderWindow_clear(prog->window, sfBlack);
-    follow_object(prog, game, game->objects[0]);
-    sfRenderWindow_setView(prog->window, prog->camera);
-    render(prog, game);
-    game->elapsed_time = sfClock_getElapsedTime(game->clock);
-    sfRenderWindow_display(prog->window);
-    while (sfRenderWindow_pollEvent(prog->window, &prog->event)){
-        if ((prog->event.type == sfEvtClosed ||
-                sfKeyboard_isKeyPressed(sfKeyEscape)))
-            sfRenderWindow_close(prog->window);
-    }
-    if (game->lost){
-        sfRenderWindow_close(prog->window);
-        my_printf("Game over!\n");
-    }
-}
-
 static void free_templates(struct game_info *game)
 {
     gameobject_t *tmpl = NULL;
@@ -99,9 +62,11 @@ static void setup(struct sfml_info *prog, struct game_info *game)
     sfVideoMode mode = {800, 800, 32};
 
     prog->clock = sfClock_create();
+    prog->scene = 0;
     prog->width = 800;
     prog->height = 800;
-    prog->window = sfRenderWindow_create(mode, "snek",
+    prog->window = sfRenderWindow_create(mode, "My_superPlanegamethatDEFINITLY"
+        "respects_my_hunter_spec",
         sfResize | sfClose, NULL);
     prog->camera = sfView_createFromRect((sfFloatRect){0, 0, 800, 800});
     sfView_zoom(prog->camera, 0.25f);
@@ -115,6 +80,23 @@ static void setup(struct sfml_info *prog, struct game_info *game)
     enemy_spawn(prog, game);
 }
 
+static void window_stuff(struct sfml_info *prog)
+{
+    sfVector2f size = {800, 800};
+
+    while (sfRenderWindow_pollEvent(prog->window, &prog->event)){
+        if ((prog->event.type == sfEvtClosed ||
+                sfKeyboard_isKeyPressed(sfKeyEscape)))
+            sfRenderWindow_close(prog->window);
+    }
+    if (prog->event.type == sfEvtResized) {
+        size.x = (float)prog->event.size.width;
+        size.y = (float)prog->event.size.height;
+        sfView_setSize(prog->camera, size);
+        sfView_zoom(prog->camera, 0.25f);
+    }
+}
+
 int main(int argc, char **argv)
 {
     struct sfml_info prog = {0};
@@ -125,7 +107,11 @@ int main(int argc, char **argv)
     prog.showfps = argv[argc - 1][0] == 'f';
     setup(&prog, &game);
     while (sfRenderWindow_isOpen(prog.window)){
-        loop(&prog, &game);
+        window_stuff(&prog);
+        if (prog.scene == 0)
+            prog.scene = 1;
+        if (prog.scene == 1)
+            game_loop(&prog, &game);
         fps_print(&prog, &frames);
     }
     sfRenderWindow_destroy(prog.window);

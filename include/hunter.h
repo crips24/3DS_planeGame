@@ -111,6 +111,7 @@ struct sfml_info {
     sfEvent event;
     sfClock *clock;
     sfView *camera;
+    sfFont *font;
     int debug;
     int showfps;
     int scene;
@@ -150,6 +151,7 @@ gameobject_t *create_object(struct game_info *game, int type);
 
 void game_loop(struct sfml_info *prog, struct game_info *game);
 void tick(struct sfml_info *prog, struct game_info *game);
+void draw_hud(struct game_info *game, struct sfml_info *prog);
 
 
 void cloud_render(struct sfml_info *prog, struct game_info *game);

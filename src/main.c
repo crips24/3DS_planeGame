@@ -6,6 +6,7 @@
 */
 
 #include <SFML/Graphics.h>
+#include <SFML/Graphics/Font.h>
 #include <SFML/Graphics/RenderWindow.h>
 #include <SFML/Graphics/Sprite.h>
 #include <SFML/Graphics/Types.h>
@@ -95,6 +96,8 @@ static void window_stuff(struct sfml_info *prog)
     if (prog->event.type == sfEvtResized) {
         size.x = (float)prog->event.size.width;
         size.y = (float)prog->event.size.height;
+        prog->height = size.y;
+        prog->width = size.x;
         sfView_setSize(prog->camera, size);
         sfView_zoom(prog->camera, 0.25f);
     }
@@ -122,6 +125,7 @@ int main(int argc, char **argv)
     if (handle_args(&prog, argc, argv))
         return 0;
     setup(&prog, &game);
+    prog.font = sfFont_createFromFile("assets/font.ttf");
     while (sfRenderWindow_isOpen(prog.window)){
         window_stuff(&prog);
         if (prog.scene == 0)
@@ -131,5 +135,6 @@ int main(int argc, char **argv)
         fps_print(&prog, &frames);
     }
     sfRenderWindow_destroy(prog.window);
+    sfFont_destroy(prog.font);
     free_everyhting(&prog, &game);
 }

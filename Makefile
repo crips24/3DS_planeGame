@@ -18,6 +18,7 @@ SRC = 	src/main.c \
 		src/game.c \
 		src/debug.c \
 		src/dummies.c \
+		src/hud.c \
 		src/objects/player/player.c \
 		src/objects/bullet/bullet.c \
 		src/objects/cloud/cloud.c \

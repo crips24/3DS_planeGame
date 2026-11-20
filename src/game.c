@@ -66,9 +66,8 @@ void render(struct sfml_info *prog, struct game_info *game)
 
 void tick(struct sfml_info *prog, struct game_info *game)
 {
-    (void)prog;
-    if (sfTime_asMilliseconds(game->elapsed_time) >=
-        sfTime_asMilliseconds(game->tick_speed)){
+    if (sfTime_asMicroseconds(sfClock_getElapsedTime(game->clock)) >=
+        sfTime_asMicroseconds(game->tick_speed)) {
         sfClock_restart(game->clock);
         run_logic(prog, game);
         if (sfKeyboard_isKeyPressed(sfKeyTab))
@@ -78,6 +77,7 @@ void tick(struct sfml_info *prog, struct game_info *game)
 
 static void spawn_wave(struct sfml_info *prog, struct game_info *game)
 {
+    spawn_bonus(game);
     for (int i = 0; i <= game->wave * 2; i++)
         enemy_spawn(prog, game);
     game->wave++;
@@ -90,7 +90,7 @@ void game_loop(struct sfml_info *prog, struct game_info *game)
     follow_object(prog, game, game->objects[0]);
     sfRenderWindow_setView(prog->window, prog->camera);
     render(prog, game);
-    game->elapsed_time = sfClock_getElapsedTime(game->clock);
+    draw_hud(game, prog);
     sfRenderWindow_display(prog->window);
     if (game->nb_enemies <= 0)
         spawn_wave(prog, game);

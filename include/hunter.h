@@ -19,7 +19,7 @@
     #define BULLET_SPEED 600.f
     #define NUM_CLOUD 500
     #define DT 1.0f / 60.0f
-    #define MIN_ANGLE (5 * PI / 180.f)
+    #define MIN_ANGLE (10 * PI / 180.f)
 
 struct sprite_data {
     sfTexture *texture;

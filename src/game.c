@@ -76,7 +76,6 @@ void tick(struct sfml_info *prog, struct game_info *game)
     }
 }
 
-
 void game_loop(struct sfml_info *prog, struct game_info *game)
 {
     tick(prog, game);

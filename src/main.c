@@ -20,6 +20,7 @@
 #include "hunter.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include "libmy/strutils.h"
 #include "libmy/printf.h"
 
 static void free_templates(struct game_info *game)
@@ -97,14 +98,27 @@ static void window_stuff(struct sfml_info *prog)
     }
 }
 
+static int handle_args(struct sfml_info *prog, int argc, char **argv)
+{
+    if (argc == 2 && my_strcmp("-h", argv[1]) == 0){
+        my_printf("My hunter, a game,\ncontrols:\n    Z thrust\n    "
+            "Q turn left\n    D turn right\n    Lshift fire missiles\n"
+            "space/mouse1 fire gun\n");
+        return 1;
+    }
+    prog->debug = argv[argc - 1][0] == 'd';
+    prog->showfps = argv[argc - 1][0] == 'f';
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     struct sfml_info prog = {0};
     struct game_info game = {0};
     int frames = 1;
 
-    prog.debug = argv[argc - 1][0] == 'd';
-    prog.showfps = argv[argc - 1][0] == 'f';
+    if (handle_args(&prog, argc, argv))
+        return 0;
     setup(&prog, &game);
     while (sfRenderWindow_isOpen(prog.window)){
         window_stuff(&prog);

@@ -98,7 +98,7 @@ void game_loop(struct sfml_info *prog, struct game_info *game)
         game->lost = 1;
     if (game->lost){
         sfRenderWindow_close(prog->window);
-        my_printf("Game over!\nyou reached wave %d"
+        my_printf("Game over!\nyou reached wave %d "
             "with a score of: %d\n", game->wave, game->score);
     }
 }

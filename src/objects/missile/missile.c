@@ -63,8 +63,8 @@ static void missile_setup(struct game_info *game, struct missile_s *missile)
     missile->acceleration = 1720.f;
     missile->angle = 0.f;
     missile->angle = player->angle;
-    missile->vel_x = cosf(missile->angle) + player->vel_x;
-    missile->vel_y = sinf(missile->angle) + player->vel_y;
+    missile->vel_x = cosf(missile->angle) * 100;
+    missile->vel_y = sinf(missile->angle) * 100;
     missile->ttl = 600;
 }
 

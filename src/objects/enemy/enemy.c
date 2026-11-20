@@ -66,9 +66,9 @@ static void spawn_enemy_bullet(struct game_info *game, gameobject_t *enemy_obj,
     bullet = obj->object;
     obj->pos_x = enemy_obj->pos_x;
     obj->pos_y = enemy_obj->pos_y;
-    bullet->ttl = BULLET_TTL;
+    bullet->ttl = BULLET_TTL * 8;
     bullet->angle = e->angle;
-    bullet->speed = BULLET_SPEED;
+    bullet->speed = BULLET_SPEED / 2;
     bullet->vel_x = cosf(bullet->angle) * bullet->speed;
     bullet->vel_y = sinf(bullet->angle) * bullet->speed;
     bullet->hostile = 1;
@@ -82,10 +82,11 @@ void enemy_spawn(struct sfml_info *prog, struct game_info *game)
     (void)prog;
     if (!obj)
         return;
+    game->nb_enemies++;
     enemy = obj->object;
     enemy->health = 3;
-    obj->pos_x = rand() % 400;
-    obj->pos_y = rand() % 400;
+    obj->pos_x = (rand() % 400) + game->objects[0]->pos_x;
+    obj->pos_y = (rand() % 400) + game->objects[0]->pos_y;
     enemy->angle = 0.f;
     enemy->fire_cooldown = 0;
     enemy->angle = 0.f;
@@ -127,8 +128,11 @@ static void check_dead(struct sfml_info *prog,
         spawn_smoke(game);
         enemy->max_speed--;
     }
-    if (enemy->max_speed <= 140)
+    if (enemy->max_speed <= 140){
+        game->score += 100;
+        game->nb_enemies--;
         destroy_enemy(game, &self);
+    }
 }
 
 void enemy_logic(struct sfml_info *prog, struct game_info *game)
@@ -163,5 +167,11 @@ void enemy_render(struct sfml_info *prog, struct game_info *game)
 
     sfSprite_setPosition(sprite, (sfVector2f){self->pos_x, self->pos_y});
     sfSprite_setRotation(sprite, enemy->angle * 180.f / PI);
+    if (enemy->health <= 0)
+        sfSprite_setColor(sprite, (sfColor){75, 75, 75, 255});
+    else if (self == ((struct player_s *)(game->objects[0]->object))->target)
+        sfSprite_setColor(sprite, (sfColor){255, 0, 0, 255});
+    else
+        sfSprite_setColor(sprite, (sfColor){255, 255, 255, 255});
     sfRenderWindow_drawSprite(prog->window, sprite, NULL);
 }

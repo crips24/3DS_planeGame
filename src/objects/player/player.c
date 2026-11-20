@@ -6,6 +6,7 @@
 */
 
 #include <SFML/Graphics.h>
+#include <SFML/Graphics/Color.h>
 #include <SFML/Graphics/Sprite.h>
 #include <SFML/Graphics/Types.h>
 #include <SFML/System/Clock.h>
@@ -41,6 +42,8 @@ void player_setup(struct player_s *plane)
     plane->smoke_delay = 0;
     plane->target_ptr = NULL;
     plane->target = NULL;
+    plane->fired = 0;
+    plane->missiles = 4 * 240;
 }
 
 static void angle_to_frame(float angle, int *frame, float *residual)
@@ -139,6 +142,7 @@ static void radar(struct sfml_info *prog, struct game_info *game)
     gameobject_t *self = game->objects[0];
     struct player_s *plane = self->object;
 
+    plane->missiles++;
     if ((!plane->target) || (plane->target != *plane->target_ptr)){
         plane->target_ptr = find_closest_enemy(game, self);
         if (plane->target_ptr)
@@ -146,8 +150,13 @@ static void radar(struct sfml_info *prog, struct game_info *game)
         else
             plane->target = NULL;
     }
-    if (sfKeyboard_isKeyPressed(sfKeyLShift))
+    if (sfKeyboard_isKeyPressed(sfKeyLShift) &&
+        plane->fired != 1 && plane->missiles >= 240){
         missile_spawn(prog, game);
+        plane->missiles -= 240;
+        plane->fired = 1;
+    } else if (!sfKeyboard_isKeyPressed(sfKeyLShift))
+        plane->fired = 0;
 }
 
 void player_logic(struct sfml_info *prog, struct game_info *game)

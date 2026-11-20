@@ -55,6 +55,7 @@ static void spawn_start_objects(struct game_info *game)
 
     if (player)
         player_setup(player->object);
+    game->wave = 0;
     spawn_clouds(game);
 }
 
@@ -77,8 +78,9 @@ static void setup(struct sfml_info *prog, struct game_info *game)
     game->clock = sfClock_create();
     game->map_width = 4000;
     game->map_height = 4000;
+    game->score = 0;
+    game->nb_enemies = 0;
     spawn_start_objects(game);
-    enemy_spawn(prog, game);
 }
 
 static void window_stuff(struct sfml_info *prog)

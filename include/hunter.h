@@ -76,6 +76,7 @@ struct player_s {
     float angle;
     float vel_x;
     float vel_y;
+    int fired;
 };
 
 struct enemy {
@@ -130,6 +131,8 @@ struct game_info {
     int nb_types;
     int nb_objects;
     int nb_enemies;
+    int score;
+    int wave;
 };
 
 

@@ -141,7 +141,8 @@ void missile_logic(struct sfml_info *prog, struct game_info *game)
     if (missile->ttl <= 0)
         return destroy_missile(game, self);
     spawn_smoke(game);
-    if ((!missile->target) || (missile->target != *missile->target_ptr)){
+    if ((!missile->target) || ((struct enemy *)(missile->target->object))->health <= 0){
+        missile->target = NULL;
         self->pos_x += missile->vel_x * DT;
         self->pos_y += missile->vel_y * DT;
         return;

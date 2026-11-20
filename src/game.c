@@ -76,6 +76,13 @@ void tick(struct sfml_info *prog, struct game_info *game)
     }
 }
 
+static void spawn_wave(struct sfml_info *prog, struct game_info *game)
+{
+    for (int i = 0; i <= game->wave * 2; i++)
+        enemy_spawn(prog, game);
+    game->wave++;
+}
+
 void game_loop(struct sfml_info *prog, struct game_info *game)
 {
     tick(prog, game);
@@ -85,8 +92,12 @@ void game_loop(struct sfml_info *prog, struct game_info *game)
     render(prog, game);
     game->elapsed_time = sfClock_getElapsedTime(game->clock);
     sfRenderWindow_display(prog->window);
+    if (game->nb_enemies <= 0)
+        spawn_wave(prog, game);
+    if (((struct player_s *)game->objects[0]->object)->health <= 0)
+        game->lost = 1;
     if (game->lost){
         sfRenderWindow_close(prog->window);
-        my_printf("Game over!\n");
+        my_printf("Game over!\nscore: %d\n", game->score);
     }
 }

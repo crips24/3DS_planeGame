@@ -58,8 +58,7 @@ static void spawn_bullet(struct game_info *game, gameobject_t *player)
 void bullet_fire(struct sfml_info *prog, struct game_info *game)
 {
     gameobject_t *player = game->objects[0];
-    int trigger = sfMouse_isButtonPressed(sfMouseLeft)
-        || sfKeyboard_isKeyPressed(sfKeySpace);
+    int trigger = sfKeyboard_isKeyPressed(sfKeySpace);
 
     (void)prog;
     if (trigger)

@@ -23,7 +23,8 @@ SRC = 	src/main.c \
 		src/objects/cloud/cloud.c \
 		src/objects/enemy/enemy.c \
 		src/objects/smoke/smoke.c \
-		src/objects/missile/missile.c
+		src/objects/missile/missile.c \
+		src/objects/bonuses/bonuses.c
 
 OBJ = $(SRC:src/%.c=$(OBJ_DIR)/%.o)
 

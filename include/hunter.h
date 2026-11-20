@@ -181,5 +181,10 @@ void missile_logic(struct sfml_info *prog, struct game_info *game);
 void missile_render(struct sfml_info *prog, struct game_info *game);
 void missile_free(struct sfml_info *prog, gameobject_t *self);
 
+void spawn_bonus(struct game_info *game);
+void bonus_logic(struct sfml_info *prog, struct game_info *game);
+void bonus_render(struct sfml_info *prog, struct game_info *game);
+void bonus_free(struct sfml_info *prog, gameobject_t *self);
+
 
 #endif

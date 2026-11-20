@@ -56,6 +56,7 @@ static void spawn_start_objects(struct game_info *game)
         player_setup(player->object);
     game->wave = 0;
     spawn_clouds(game);
+    spawn_bonus(game);
 }
 
 static void setup(struct sfml_info *prog, struct game_info *game)

@@ -31,7 +31,7 @@ void player_free(struct sfml_info *prog, gameobject_t *self)
 
 void player_setup(struct player_s *plane)
 {
-    plane->health = 3;
+    plane->health = 10;
     plane->angle = 0.f;
     plane->vel_x = 0.f;
     plane->vel_y = 0.f;

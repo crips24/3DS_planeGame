@@ -18,7 +18,8 @@ static size_t object_size(int type)
     size_t sizes[] = {
         sizeof(struct lambda), sizeof(struct player_s),
         sizeof(struct enemy), sizeof(struct bullet),
-        sizeof(struct smoke), sizeof(struct missile_s)
+        sizeof(struct smoke), sizeof(struct missile_s),
+        sizeof(struct lambda)
     };
 
     return sizes[type];
@@ -113,15 +114,15 @@ void link_object_stuff(gameobject_t *object, int object_attributes[4])
 {
     void (*render_functions[])(struct sfml_info *, struct game_info *) = {
         cloud_render, player_render, enemy_render, bullet_render,
-        smoke_render, missile_render
+        smoke_render, missile_render, bonus_render
     };
     void (*free_functions[])(struct sfml_info *, gameobject_t *) = {
         cloud_free, player_free, enemy_free, bullet_free,
-        smoke_free, missile_free
+        smoke_free, missile_free, bonus_free
     };
     void (*logic_functions[])(struct sfml_info *, struct game_info *) = {
         dummy_logic, player_logic, enemy_logic, bullet_logic,
-        smoke_logic, missile_logic
+        smoke_logic, missile_logic, bonus_logic
     };
     int type = object_attributes[3];
 
@@ -138,7 +139,8 @@ void setup_objects(struct game_info *game)
     const char *files[] = {
         "assets/player/plane", "assets/cloud/cloud",
         "assets/bullet/bullet", "assets/enemy/enemy",
-        "assets/smoke/smoke", "assets/missile/missile", NULL
+        "assets/smoke/smoke", "assets/missile/missile",
+        "assets/bonuses/bonuses", NULL
     };
     int object_attributes[4];
     gameobject_t *object;

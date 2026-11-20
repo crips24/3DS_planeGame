@@ -18,7 +18,6 @@
 #include <stdarg.h>
 #include <fcntl.h>
 #include "hunter.h"
-#include <stdio.h>
 #include <stdlib.h>
 #include "libmy/strutils.h"
 #include "libmy/printf.h"

@@ -7,7 +7,7 @@
 
 NAME = myhunter
 LIBPATH = lib/libmy.a
-CC = epiclang
+CC = clang
 FLAGS =  -Wall -Wextra -g -fsanitize=address
 LIBS = -Llib -lmy -lm -lcsfml-graphics -lcsfml-window -lcsfml-system
 INCLUDE = -Iinclude

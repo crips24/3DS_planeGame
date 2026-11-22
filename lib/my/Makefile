@@ -6,7 +6,7 @@
 ##
 
 NAME = libmy.a
-CC = epiclang
+CC = clang
 INCLUDE = -Iinclude
 FLAGS = -Wall -Wextra
 SRC = ./src/checkUtils/my_isalpha.c \

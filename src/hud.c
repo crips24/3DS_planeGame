@@ -95,6 +95,29 @@ static void draw_hp(struct game_info *game, struct sfml_info *prog,
     sfRenderWindow_drawText(prog->window, text, NULL);
 }
 
+static void draw_missiles(struct game_info *game, struct sfml_info *prog,
+    sfText *text)
+{
+    char buf[64];
+    sfVector2f pos;
+    sfFloatRect bounds;
+    struct player_s *player = NULL;
+    int missiles = 0;
+
+    if (game->objects[0] && game->objects[0]->object) {
+        player = (struct player_s *)game->objects[0]->object;
+        missiles = player->missiles / 60;
+    }
+    my_strcpy(buf, "Missiles: ");
+    append_uint(buf, (unsigned int)missiles);
+    sfText_setString(text, buf);
+    bounds = sfText_getLocalBounds(text);
+    pos.x = (float)prog->width - bounds.width - bounds.left - 10.0f;
+    pos.y = 10.0f;
+    sfText_setPosition(text, pos);
+    sfRenderWindow_drawText(prog->window, text, NULL);
+}
+
 void draw_hud(struct game_info *game, struct sfml_info *prog)
 {
     sfText *text = make_text(prog);
@@ -110,6 +133,7 @@ void draw_hud(struct game_info *game, struct sfml_info *prog)
     sfRenderWindow_setView(prog->window, hud_view);
     draw_score(game, prog, text);
     draw_hp(game, prog, text);
+    draw_missiles(game, prog, text);
     sfRenderWindow_setView(prog->window, prog->camera);
     sfView_destroy(hud_view);
     sfText_destroy(text);

@@ -42,7 +42,7 @@ void player_setup(struct player_s *plane)
     plane->target_ptr = NULL;
     plane->target = NULL;
     plane->fired = 0;
-    plane->missiles = 4 * 60;
+    plane->missiles = NBMISSILES * MISSILESCDOWN;
 }
 
 static void angle_to_frame(float angle, int *frame, float *residual)
@@ -141,7 +141,7 @@ static void radar(struct sfml_info *prog, struct game_info *game)
     gameobject_t *self = game->objects[0];
     struct player_s *plane = self->object;
 
-    plane->missiles++;
+    plane->missiles = plane->missiles >= MISSILESCDOWN*NBMISSILES ? MISSILESCDOWN*NBMISSILES : plane->missiles + 1;
     if ((!plane->target) || (plane->target != *plane->target_ptr)){
         plane->target_ptr = find_closest_enemy(game, self);
         if (plane->target_ptr)
@@ -150,9 +150,9 @@ static void radar(struct sfml_info *prog, struct game_info *game)
             plane->target = NULL;
     }
     if (sfKeyboard_isKeyPressed(sfKeyLShift) &&
-        plane->fired != 1 && plane->missiles >= 60){
+        plane->fired != 1 && plane->missiles >= MISSILESCDOWN){
         missile_spawn(prog, game);
-        plane->missiles -= 60;
+        plane->missiles -= MISSILESCDOWN;
         plane->fired = 1;
     } else if (!sfKeyboard_isKeyPressed(sfKeyLShift))
         plane->fired = 0;

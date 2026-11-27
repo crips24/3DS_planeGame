@@ -42,7 +42,7 @@ void player_setup(struct player_s *plane)
     plane->target_ptr = NULL;
     plane->target = NULL;
     plane->fired = 0;
-    plane->missiles = 4 * 240;
+    plane->missiles = 4 * 60;
 }
 
 static void angle_to_frame(float angle, int *frame, float *residual)
@@ -150,9 +150,9 @@ static void radar(struct sfml_info *prog, struct game_info *game)
             plane->target = NULL;
     }
     if (sfKeyboard_isKeyPressed(sfKeyLShift) &&
-        plane->fired != 1 && plane->missiles >= 240){
+        plane->fired != 1 && plane->missiles >= 60){
         missile_spawn(prog, game);
-        plane->missiles -= 240;
+        plane->missiles -= 60;
         plane->fired = 1;
     } else if (!sfKeyboard_isKeyPressed(sfKeyLShift))
         plane->fired = 0;

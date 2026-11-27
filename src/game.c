@@ -6,6 +6,7 @@
 */
 
 #include <SFML/Graphics.h>
+#include <SFML/Graphics/RenderWindow.h>
 #include <SFML/Graphics/Sprite.h>
 #include <SFML/Graphics/Types.h>
 #include <SFML/Graphics/View.h>
@@ -67,11 +68,13 @@ void render(struct sfml_info *prog, struct game_info *game)
 void tick(struct sfml_info *prog, struct game_info *game)
 {
     if (sfTime_asMicroseconds(sfClock_getElapsedTime(game->clock)) >=
-        sfTime_asMicroseconds(game->tick_speed)) {
+    sfTime_asMicroseconds(game->tick_speed)) {
         sfClock_restart(game->clock);
         run_logic(prog, game);
         if (sfKeyboard_isKeyPressed(sfKeyTab))
             enemy_spawn(prog, game);
+        // printf("logic frame time: %d\n", sfTime_asMilliseconds(sfClock_getElapsedTime(game->clock)));
+        prog->ticks++;
     }
 }
 
@@ -86,12 +89,20 @@ static void spawn_wave(struct sfml_info *prog, struct game_info *game)
 void game_loop(struct sfml_info *prog, struct game_info *game)
 {
     tick(prog, game);
-    sfRenderWindow_clear(prog->window, sfBlack);
-    follow_object(prog, game, game->objects[0]);
-    sfRenderWindow_setView(prog->window, prog->camera);
-    render(prog, game);
-    draw_hud(game, prog);
-    sfRenderWindow_display(prog->window);
+    
+    if (sfTime_asMicroseconds(sfClock_getElapsedTime(prog->render_clock)) >=
+    sfTime_asMicroseconds(prog->fps)) {
+        sfClock_restart(prog->render_clock);
+        sfRenderWindow_clear(prog->window, sfBlack);
+        follow_object(prog, game, game->objects[0]);
+        sfRenderWindow_setView(prog->window, prog->camera);
+        render(prog, game);
+        sfRenderWindow_setView(prog->window, prog->hud);
+        draw_hud(game, prog);
+        sfRenderWindow_display(prog->window);
+        prog->frames++;
+        fps_print(prog);
+    }
     if (game->nb_enemies <= 0)
         spawn_wave(prog, game);
     if (((struct player_s *)game->objects[0]->object)->health <= 0)

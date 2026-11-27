@@ -46,17 +46,6 @@ static sfText *make_text(struct sfml_info *prog)
     return text;
 }
 
-static sfView *make_hud_view(struct sfml_info *prog)
-{
-    sfFloatRect rect;
-
-    rect.left = 0.0f;
-    rect.top = 0.0f;
-    rect.width = (float)prog->width;
-    rect.height = (float)prog->height;
-    return sfView_createFromRect(rect);
-}
-
 static void draw_score(struct game_info *game, struct sfml_info *prog,
     sfText *text)
 {
@@ -121,20 +110,12 @@ static void draw_missiles(struct game_info *game, struct sfml_info *prog,
 void draw_hud(struct game_info *game, struct sfml_info *prog)
 {
     sfText *text = make_text(prog);
-    sfView *hud_view = make_hud_view(prog);
 
-    if (!text || !hud_view) {
-        if (text)
-            sfText_destroy(text);
-        if (hud_view)
-            sfView_destroy(hud_view);
-        return;
+    if (!text){
+            return;
     }
-    sfRenderWindow_setView(prog->window, hud_view);
     draw_score(game, prog, text);
     draw_hp(game, prog, text);
     draw_missiles(game, prog, text);
-    sfRenderWindow_setView(prog->window, prog->camera);
-    sfView_destroy(hud_view);
     sfText_destroy(text);
 }

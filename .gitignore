@@ -2,8 +2,10 @@ log
 a.out
 *.out
 unit_tests
-myhunter
+PlaneGame
+PlaneGame.zip
 vgcore.*
+release/
 
 *.o
 *.a

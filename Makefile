@@ -1,14 +1,7 @@
-#
-## EPITECH PROJECT, 2026
-## myhunter
-## File description:
-## makefile
-#
-
-NAME = myhunter
+NAME = PlaneGame
 LIBPATH = lib/libmy.a
 CC = clang
-FLAGS =  -Wall -Wextra -g -fsanitize=address
+FLAGS =  -Wall -Wextra
 LIBS = -Llib -lmy -lm -lcsfml-graphics -lcsfml-window -lcsfml-system
 INCLUDE = -Iinclude
 OBJ_DIR = obj
@@ -48,15 +41,18 @@ fclean: clean
 	rm -f $(NAME)
 	rm -rf tests/build
 	rm -f tests/unit_tests
+	rm -rf release
 	make -C lib/my fclean
 
 re: fclean all
 
-unit_tests: fclean $(NAME)
-	mkdir -p tests/build
-	clang -o tests/build/unit_tests $(TESTS) $(OBJ) $(INCLUDE) -lcriterion --coverage 
-	mv ./tests/build/unit_tests ./tests/unit_tests
 
-tests_run: FLAGS := --coverage
-tests_run: unit_tests
-	./tests/unit_tests
+release: all
+	mkdir -p release/lib
+	cp -r assets release/
+	cp $(NAME) release/
+	for lib in $$(ldd $(NAME) | grep '=> /' | grep -o '/[^ ]*'); do \
+		cp -L "$$lib" release/lib/ ; \
+	done
+	echo "LD_LIBRARY_PATH=./lib ./PlaneGame" > release/start.sh
+	chmod +x release/start.sh

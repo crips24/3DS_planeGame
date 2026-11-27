@@ -20,7 +20,8 @@
     #define NUM_CLOUD 500
     #define DT 1.0f / 60.0f
     #define MIN_ANGLE (10 * PI / 180.f)
-
+    #define NBMISSILES 4
+    #define MISSILESCDOWN 60
 struct sprite_data {
     sfTexture *texture;
     sfSprite *sprite;
@@ -109,12 +110,17 @@ struct sfml_info {
     int height;
     sfRenderWindow *window;
     sfEvent event;
-    sfClock *clock;
+    sfClock *render_clock;
+    sfClock *fps_clock;
     sfView *camera;
+    sfView *hud;
     sfFont *font;
+    sfTime fps;
     int debug;
     int showfps;
     int scene;
+    int ticks;
+    int frames;
 };
 
 struct game_info {
@@ -143,14 +149,13 @@ void dummy_free(struct sfml_info *prog, gameobject_t *self);
 
 
 void debug_print(struct sfml_info *prog, char *str, ...);
-void fps_print(struct sfml_info *prog, int *frames);
+void fps_print(struct sfml_info *prog);
 
 
 void setup_objects(struct game_info *game);
 gameobject_t *create_object(struct game_info *game, int type);
 
 void game_loop(struct sfml_info *prog, struct game_info *game);
-void tick(struct sfml_info *prog, struct game_info *game);
 void draw_hud(struct game_info *game, struct sfml_info *prog);
 
 

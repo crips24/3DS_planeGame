@@ -40,7 +40,7 @@ static void free_templates(struct game_info *game)
 
 static void free_everyhting(struct sfml_info *prog, struct game_info *game)
 {
-    sfClock_destroy(prog->clock);
+    sfClock_destroy(prog->render_clock);
     sfView_destroy(prog->camera);
     sfClock_destroy(game->clock);
     for (int i = 0; game->objects[i]; i++){
@@ -64,7 +64,11 @@ static void setup(struct sfml_info *prog, struct game_info *game)
 {
     sfVideoMode mode = {800, 800, 32};
 
-    prog->clock = sfClock_create();
+    prog->fps = sfSeconds((float)1 / (120 * 2));
+    prog->ticks = 0;
+    prog->frames = 0;
+    prog->render_clock = sfClock_create();
+    prog->fps_clock = sfClock_create();
     prog->scene = 0;
     prog->width = 800;
     prog->height = 800;
@@ -84,6 +88,17 @@ static void setup(struct sfml_info *prog, struct game_info *game)
     spawn_start_objects(game);
 }
 
+static sfView *make_hud_view(struct sfml_info *prog)
+{
+    sfFloatRect rect;
+
+    rect.left = 0.0f;
+    rect.top = 0.0f;
+    rect.width = (float)prog->width;
+    rect.height = (float)prog->height;
+    return sfView_createFromRect(rect);
+}
+
 static void window_stuff(struct sfml_info *prog)
 {
     sfVector2f size = {800, 800};
@@ -100,6 +115,7 @@ static void window_stuff(struct sfml_info *prog)
         prog->width = size.x;
         sfView_setSize(prog->camera, size);
         sfView_zoom(prog->camera, 0.25f);
+        prog->hud = make_hud_view(prog);
     }
 }
 
@@ -120,19 +136,18 @@ int main(int argc, char **argv)
 {
     struct sfml_info prog = {0};
     struct game_info game = {0};
-    int frames = 1;
 
     if (handle_args(&prog, argc, argv))
         return 0;
     setup(&prog, &game);
     prog.font = sfFont_createFromFile("assets/font.ttf");
+    prog.hud = make_hud_view(&prog);
     while (sfRenderWindow_isOpen(prog.window)){
         window_stuff(&prog);
         if (prog.scene == 0)
             prog.scene = 1;
         if (prog.scene == 1)
             game_loop(&prog, &game);
-        fps_print(&prog, &frames);
     }
     sfRenderWindow_destroy(prog.window);
     sfFont_destroy(prog.font);

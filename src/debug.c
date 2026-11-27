@@ -30,15 +30,15 @@ void debug_print(struct sfml_info *prog, char *str, ...)
     va_end(list);
 }
 
-void fps_print(struct sfml_info *prog, int *frames)
+void fps_print(struct sfml_info *prog)
 {
     if (prog->showfps){
-        if (sfTime_asSeconds(sfClock_getElapsedTime(prog->clock)) >=
+        if (sfTime_asSeconds(sfClock_getElapsedTime(prog->fps_clock)) >=
             (float)1){
-            my_printf("%d\n", *frames);
-            *frames = 0;
-            sfClock_restart(prog->clock);
+            my_printf("tps: %d fps: %d\n", prog->ticks, prog->frames);
+            sfClock_restart(prog->fps_clock);
+            prog->ticks = 0;
+            prog->frames = 0;
         }
-        (*frames)++;
     }
 }

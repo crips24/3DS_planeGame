@@ -65,7 +65,7 @@ void spawn_bonus(struct game_info *game)
 {
     gameobject_t *bonus = NULL;
 
-    for (int i = 0; i < game->wave * 4; i++) {
+    for (int i = 0; i < 4; i++) {
         bonus = create_object(game, 6);
         if (!bonus)
             return;

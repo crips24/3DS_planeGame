@@ -7,6 +7,7 @@
 
 #include <SFML/Graphics.h>
 #include <SFML/Graphics/Font.h>
+#include <SFML/Graphics/Image.h>
 #include <SFML/Graphics/RenderWindow.h>
 #include <SFML/Graphics/Sprite.h>
 #include <SFML/Graphics/Types.h>
@@ -45,6 +46,7 @@ static void free_everyhting(struct sfml_info *prog, struct game_info *game)
     sfView_destroy(prog->camera);
     sfView_destroy(prog->hud);
     sfClock_destroy(game->clock);
+    sfImage_destroy(prog->icone);
     for (int i = 0; game->objects[i]; i++){
         game->objects[i]->free(prog, game->objects[i]);
     }
@@ -66,6 +68,7 @@ static void setup(struct sfml_info *prog, struct game_info *game)
 {
     sfVideoMode mode = {800, 800, 32};
 
+    prog->icone = sfImage_createFromFile("assets/icone.png");
     prog->fps = sfSeconds((float)1 / (120 * 2));
     prog->ticks = 0;
     prog->frames = 0;
@@ -77,6 +80,7 @@ static void setup(struct sfml_info *prog, struct game_info *game)
     prog->window = sfRenderWindow_create(mode, "My_superPlanegamethatDEFINITLY"
         "respects_my_hunter_spec",
         sfResize | sfClose, NULL);
+    sfRenderWindow_setIcon(prog->window, sfImage_getSize(prog->icone).x, sfImage_getSize(prog->icone).y, sfImage_getPixelsPtr(prog->icone));
     prog->camera = sfView_createFromRect((sfFloatRect){0, 0, 800, 800});
     prog->font = sfFont_createFromFile("assets/font.ttf");
     prog->hud = sfView_createFromRect((sfFloatRect){0, 0, 800, 800});
@@ -139,7 +143,7 @@ static int handle_args(struct sfml_info *prog, int argc, char **argv)
 int main(int argc, char **argv)
 {
     struct sfml_info prog = {0};
-    struct game_info game = {0};
+    struct game_info game = {0}; 
 
     if (handle_args(&prog, argc, argv))
         return 0;

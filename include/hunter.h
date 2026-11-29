@@ -109,6 +109,7 @@ struct sfml_info {
     int width;
     int height;
     sfRenderWindow *window;
+    sfImage *icone;
     sfEvent event;
     sfClock *render_clock;
     sfClock *fps_clock;

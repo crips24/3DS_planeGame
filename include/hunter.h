@@ -131,8 +131,8 @@ struct game_info {
     int lost;
     sfTime tick_speed;
     sfTime elapsed_time;
-    int cam_x;
-    int cam_y;
+    float cam_x;
+    float cam_y;
     int map_width;
     int map_height;
     int nb_types;
@@ -140,6 +140,7 @@ struct game_info {
     int nb_enemies;
     int score;
     int wave;
+    int shake_step;
 };
 
 

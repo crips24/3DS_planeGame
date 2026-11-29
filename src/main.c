@@ -41,7 +41,9 @@ static void free_templates(struct game_info *game)
 static void free_everyhting(struct sfml_info *prog, struct game_info *game)
 {
     sfClock_destroy(prog->render_clock);
+    sfClock_destroy(prog->fps_clock);
     sfView_destroy(prog->camera);
+    sfView_destroy(prog->hud);
     sfClock_destroy(game->clock);
     for (int i = 0; game->objects[i]; i++){
         game->objects[i]->free(prog, game->objects[i]);
@@ -76,6 +78,8 @@ static void setup(struct sfml_info *prog, struct game_info *game)
         "respects_my_hunter_spec",
         sfResize | sfClose, NULL);
     prog->camera = sfView_createFromRect((sfFloatRect){0, 0, 800, 800});
+    prog->font = sfFont_createFromFile("assets/font.ttf");
+    prog->hud = sfView_createFromRect((sfFloatRect){0, 0, 800, 800});
     sfView_zoom(prog->camera, 0.25f);
     setup_objects(game);
     game->lost = 0;
@@ -85,23 +89,16 @@ static void setup(struct sfml_info *prog, struct game_info *game)
     game->map_height = 4000;
     game->score = 0;
     game->nb_enemies = 0;
+    game->cam_x = 0;
+    game->cam_y = 1;
+    game->shake_step = -1;
     spawn_start_objects(game);
-}
-
-static sfView *make_hud_view(struct sfml_info *prog)
-{
-    sfFloatRect rect;
-
-    rect.left = 0.0f;
-    rect.top = 0.0f;
-    rect.width = (float)prog->width;
-    rect.height = (float)prog->height;
-    return sfView_createFromRect(rect);
 }
 
 static void window_stuff(struct sfml_info *prog)
 {
     sfVector2f size = {800, 800};
+    float factor;
 
     while (sfRenderWindow_pollEvent(prog->window, &prog->event)){
         if ((prog->event.type == sfEvtClosed ||
@@ -114,8 +111,15 @@ static void window_stuff(struct sfml_info *prog)
         prog->height = size.y;
         prog->width = size.x;
         sfView_setSize(prog->camera, size);
-        sfView_zoom(prog->camera, 0.25f);
-        prog->hud = make_hud_view(prog);
+        factor = (500/size.x);
+        sfView_zoom(prog->camera, factor);
+
+        size.x = (float)prog->event.size.width;
+        size.y = (float)prog->event.size.height;
+        prog->height = size.y;
+        prog->width = size.x;
+        sfView_setSize(prog->hud, size);
+        sfView_setCenter(prog->hud, (sfVector2f){size.x / 2, size.y / 2});
     }
 }
 
@@ -140,8 +144,6 @@ int main(int argc, char **argv)
     if (handle_args(&prog, argc, argv))
         return 0;
     setup(&prog, &game);
-    prog.font = sfFont_createFromFile("assets/font.ttf");
-    prog.hud = make_hud_view(&prog);
     while (sfRenderWindow_isOpen(prog.window)){
         window_stuff(&prog);
         if (prog.scene == 0)

@@ -104,6 +104,7 @@ static void check_collision(gameobject_t *self, struct game_info *game)
             return;
         player->health--;
         bullet->ttl = 0;
+        game->shake_step = 1;
         return;
     }
     check_enemy(self, game);

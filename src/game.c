@@ -13,6 +13,7 @@
 #include <SFML/System/Clock.h>
 #include <SFML/System/Time.h>
 #include <SFML/System/Types.h>
+#include <SFML/System/Vector2.h>
 #include <SFML/Window/Keyboard.h>
 #include <SFML/Window/WindowBase.h>
 #include <stdarg.h>
@@ -32,6 +33,34 @@ static float clamp_axis(float target, float half_view, float map_size)
     return target;
 }
 
+void camera_shake(struct game_info *game, sfVector2f *center)
+{
+    float shakiness = 1;
+
+    if (game->shake_step >= 1)
+        game->shake_step++;
+    if (game->shake_step <= 0){
+        center->x -= shakiness;
+        center->y -= shakiness;
+        return;
+    }
+    if (game->shake_step <= 15){   
+        center->y += shakiness;
+        return;
+    }
+    if (game->shake_step <= 30){
+        center->x += shakiness;
+        center->y += shakiness;
+        return;
+    }
+    if (game->shake_step <= 60){
+            center->y -= shakiness;
+            game->shake_step = -1;
+        return;
+    }
+}
+
+
 static void follow_object(struct sfml_info *prog, struct game_info *game,
     gameobject_t *object)
 {
@@ -41,6 +70,9 @@ static void follow_object(struct sfml_info *prog, struct game_info *game,
         clamp_axis(object->pos_y, size.y / 2.f, (float)game->map_height)
     };
 
+    game->cam_x = center.x;
+    game->cam_y = center.y;
+    camera_shake(game, &center);
     sfView_setCenter(prog->camera, center);
 }
 
@@ -73,7 +105,6 @@ void tick(struct sfml_info *prog, struct game_info *game)
         run_logic(prog, game);
         if (sfKeyboard_isKeyPressed(sfKeyTab))
             enemy_spawn(prog, game);
-        // printf("logic frame time: %d\n", sfTime_asMilliseconds(sfClock_getElapsedTime(game->clock)));
         prog->ticks++;
     }
 }

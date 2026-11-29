@@ -3,10 +3,10 @@ a simple plane game with bullets, missiles, enemies and health packs with CSFML 
 # tutorial
 This is a small game where you control a plane and shoot waves of enemies.
 ### CONTROLS
-**Z** throttle
-**Q/D** turn left/right
-**space** gun
-**lshift** missile
+**Z** throttle <br>
+**Q/D** turn left/right <br>
+**space** gun <br>
+**lshift** missile <br>
 
 the enemy in red will be the next missile's target.
 

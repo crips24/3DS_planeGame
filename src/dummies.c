@@ -19,7 +19,7 @@ void dummy_logic(struct sfml_info *prog, struct game_info *game)
 {
     (void)prog;
     (void)game;
-    debug_print(prog, "hmmm, this logic isn't defined yet\n");
+    // debug_print(prog, "hmmm, this logic isn't defined yet\n");
 }
 
 void dummy_free(struct sfml_info *prog, gameobject_t *self)

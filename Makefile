@@ -46,6 +46,10 @@ fclean: clean
 
 re: fclean all
 
+r: clean all
+
+dbg : FLAGS =  -Wall -Wextra -g -fsanitize=address
+dbg: r
 
 release: all
 	mkdir -p release/lib

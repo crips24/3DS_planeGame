@@ -115,7 +115,6 @@ static int player_controls(struct player_s *plane, gameobject_t *self, struct ga
 {
     int thrusting = sfKeyboard_isKeyPressed(sfKeyZ) || am_i_out_of_bounds(game, self);
 
-    my_printf("%f\n", plane->angle);
     out_of_bounds_behaviour(game, self);
     if (sfKeyboard_isKeyPressed(sfKeyQ) && !am_i_out_of_bounds(game, self))
         plane->angle -= plane->rot_rate * DT;

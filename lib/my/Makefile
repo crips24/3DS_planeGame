@@ -7,6 +7,7 @@
 
 NAME = libmy.a
 CC = clang
+AR ?= ar
 INCLUDE = -Iinclude
 FLAGS = -Wall -Wextra
 SRC = ./src/checkUtils/my_isalpha.c \
@@ -95,13 +96,14 @@ OBJ = $(SRC:./src/%.c=$(OBJ_DIR)/%.o)
 all: $(NAME)
 
 $(NAME) : $(OBJ) $(LIBFILES)
-	ar rcs $(NAME) $(OBJ)
+	$(AR) rcs $(NAME) $(OBJ)
 	cp $(NAME) ../
 	cp -r include/* ../../include
 
 $(OBJ_DIR)/%.o: ./src/%.c
 	@mkdir -p $(dir $@)
 	$(CC) -c $< -o $@ $(FLAGS) $(INCLUDE)
+
 clean:
 	rm -rf $(OBJ_DIR)
 
@@ -127,3 +129,4 @@ test_main: all
 	mkdir -p tests/build
 	clang -Iinclude tests/main.c -L./ -lmy -o tests/build/build
 	./tests/build/build
+

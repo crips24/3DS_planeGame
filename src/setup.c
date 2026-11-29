@@ -28,20 +28,19 @@ static size_t object_size(int type)
 static int read_object_file(const char *filename, int specs[4])
 {
     FILE *file = fopen(filename, "r");
-    char *line = NULL;
-    size_t len = 0;
-    ssize_t nread;
+    char buffer[256];
     int i = 0;
 
     if (!file)
         return 84;
-    nread = getline(&line, &len, file);
-    while (i < 4 && nread != -1) {
-        specs[i] = my_getnbr(line + 8);
-        i++;
-        nread = getline(&line, &len, file);
+
+    while (i < 4 && fgets(buffer, sizeof(buffer), file) != NULL) {
+        if (sizeof(buffer) > 8) {
+            specs[i] = my_getnbr(buffer + 8);
+            i++;
+        }
     }
-    free(line);
+
     fclose(file);
     return (i == 4) ? 0 : 84;
 }

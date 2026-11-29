@@ -29,6 +29,46 @@ void player_free(struct sfml_info *prog, gameobject_t *self)
     free(self);
 }
 
+static int am_i_out_of_bounds(struct game_info *game, gameobject_t *self)
+{
+    return self->pos_x < 0 || self->pos_y < 0 || self->pos_x > game->map_width || self->pos_y > game->map_height;
+}
+
+static void out_of_bounds_behaviour(struct game_info *game, gameobject_t *self)
+{
+    struct player_s *plane = self->object;
+
+    if (self->pos_x < 0){
+        if (plane->angle < 0)
+            plane->angle += plane->rot_rate * DT;
+        else
+            plane->angle -= plane->rot_rate * DT;
+        return;
+    }
+    if (self->pos_x > game->map_width ){
+        if (plane->angle > 0)
+            plane->angle += plane->rot_rate * DT;
+        else
+            plane->angle -= plane->rot_rate * DT;
+        return;
+    }
+    if (self->pos_y < 0){
+        if (plane->angle > - PI / 2 && plane->angle < PI /2)
+            plane->angle += plane->rot_rate * DT;
+        else
+            plane->angle -= plane->rot_rate * DT;
+        return;
+    }
+    if (self->pos_y > game->map_height){
+        if (plane->angle > - PI / 2 && plane->angle < PI /2)
+            plane->angle -= plane->rot_rate * DT;
+        else
+            plane->angle += plane->rot_rate * DT;
+        return;
+    }
+
+}
+
 void player_setup(struct player_s *plane)
 {
     plane->health = 10;
@@ -71,13 +111,15 @@ void player_render(struct sfml_info *prog, struct game_info *game)
     sfRenderWindow_drawSprite(prog->window, sprite, NULL);
 }
 
-static int player_controls(struct player_s *plane)
+static int player_controls(struct player_s *plane, gameobject_t *self, struct game_info *game)
 {
-    int thrusting = sfKeyboard_isKeyPressed(sfKeyZ);
+    int thrusting = sfKeyboard_isKeyPressed(sfKeyZ) || am_i_out_of_bounds(game, self);
 
-    if (sfKeyboard_isKeyPressed(sfKeyQ))
+    my_printf("%f\n", plane->angle);
+    out_of_bounds_behaviour(game, self);
+    if (sfKeyboard_isKeyPressed(sfKeyQ) && !am_i_out_of_bounds(game, self))
         plane->angle -= plane->rot_rate * DT;
-    if (sfKeyboard_isKeyPressed(sfKeyD))
+    if (sfKeyboard_isKeyPressed(sfKeyD) && !am_i_out_of_bounds(game, self))
         plane->angle += plane->rot_rate * DT;
     if (plane->angle > PI)
         plane->angle -= 2.f * PI;
@@ -167,7 +209,7 @@ void player_logic(struct sfml_info *prog, struct game_info *game)
     int thrusting = 0;
 
     (void)prog;
-    thrusting = player_controls(plane);
+    thrusting = player_controls(plane, self, game);
     latteral_mov(game, plane, &thrusting);
     if (!thrusting)
         plane->vel_y += GRAVITY * DT;

@@ -123,8 +123,9 @@ static gameobject_t **find_closest_enemy(struct game_info *game,
     for (int i = 1; game->objects[i] != NULL; i++){
         if (game->objects[i]->type != 2)
             continue;
-        if (((struct enemy *)(game->objects[i]->object))->health <= 0)
+        if (((struct enemy *)(game->objects[i]->object))->health <= 0){
             continue;
+        }
         distance_x = game->objects[i]->pos_x - self->pos_x;
         distance_y = game->objects[i]->pos_y - self->pos_y;
         curr_dist = sqrtf(distance_x * distance_x + distance_y * distance_y);
@@ -142,7 +143,7 @@ static void radar(struct sfml_info *prog, struct game_info *game)
     struct player_s *plane = self->object;
 
     plane->missiles = plane->missiles >= MISSILESCDOWN*NBMISSILES ? MISSILESCDOWN*NBMISSILES : plane->missiles + 1;
-    if ((!plane->target) || (plane->target != *plane->target_ptr)){
+    if ((!plane->target) || (plane->target != *plane->target_ptr) || (plane->target && ((struct enemy *)(plane->target->object))->health <= 0)){
         plane->target_ptr = find_closest_enemy(game, self);
         if (plane->target_ptr)
             plane->target = *plane->target_ptr;

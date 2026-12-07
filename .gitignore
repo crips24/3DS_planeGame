@@ -19,6 +19,9 @@ libmy.a
 coverage*
 report/
 
+build/
+romfs/gfx/
+
 *.gch
 *.pch
 

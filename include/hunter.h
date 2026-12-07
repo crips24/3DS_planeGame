@@ -106,6 +106,8 @@ struct missile_s {
 };
 
 struct citro_info {
+    u32 kHeld;
+    u32 kDown;
     int width;
     int height;
     C3D_RenderTarget *top;
@@ -138,7 +140,17 @@ struct game_info {
     int shake_step;
 };
 
+typedef struct rect_s{
+    int pos_x;
+    int pos_y;
+    int height;
+    int width;
+} rect_t;
+
 int getnbr(char const *str);
+
+rect_t get_rekt (C2D_Sprite sprite);
+int rect_intersect_check(rect_t rect1, rect_t rect2);
 
 void dummy_logic(struct citro_info *prog, struct game_info *game);
 void dummy_render(struct citro_info *prog, struct game_info *game);

@@ -10,7 +10,7 @@
 #include "hunter.h"
 #include <stdio.h>
 
-void debug_print(struct sfml_info *prog, char *str, ...)
+void debug_print(struct citro_info *prog, char *str, ...)
 {
     va_list list;
 
@@ -20,15 +20,15 @@ void debug_print(struct sfml_info *prog, char *str, ...)
     va_end(list);
 }
 
-void fps_print(struct sfml_info *prog)
+void fps_print(struct citro_info *prog)
 {
     if (prog->showfps){
-        if (sfTime_asSeconds(sfClock_getElapsedTime(prog->fps_clock)) >=
-            (float)1){
-            printf("tps: %d fps: %d\n", prog->ticks, prog->frames);
-            sfClock_restart(prog->fps_clock);
-            prog->ticks = 0;
-            prog->frames = 0;
-        }
+        // if (sfTime_asSeconds(sfClock_getElapsedTime(prog->fps_clock)) >=
+        //     (float)1){
+        //     printf("tps: %d fps: %d\n", prog->ticks, prog->frames);
+        //     sfClock_restart(prog->fps_clock);
+        //     prog->ticks = 0;
+        //     prog->frames = 0;
+        // }
     }
 }

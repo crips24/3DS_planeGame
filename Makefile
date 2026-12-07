@@ -40,6 +40,9 @@ GRAPHICS	:=	gfx
 #GFXBUILD	:=	$(BUILD)
 ROMFS		:=	romfs
 GFXBUILD	:=	$(ROMFS)/gfx
+APP_AUTHOR	:= Crips24
+APP_TITLE	:= PlaneGame
+APP_DESCRIPTION := The 3ds port of my PlaneGame made for the myhunter project at epitech with the csfml
 
 #---------------------------------------------------------------------------------
 # options for code generation

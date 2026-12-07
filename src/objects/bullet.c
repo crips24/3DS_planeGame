@@ -5,10 +5,6 @@
 ** bullets
 */
 
-#include <SFML/Graphics.h>
-#include <SFML/Graphics/Sprite.h>
-#include <SFML/Window/Keyboard.h>
-#include <SFML/Window/Mouse.h>
 #include <math.h>
 #include <stdlib.h>
 #include "hunter.h"
@@ -16,7 +12,7 @@
 void bullet_free(struct citro_info *prog, gameobject_t *self)
 {
     (void)prog;
-    sfSprite_destroy(self->sprite.sprite);
+    // sfSprite_destroy(self->sprite.sprite);
     free(self->object);
     free(self);
 }
@@ -27,7 +23,7 @@ static void destroy_bullet(struct game_info *game, gameobject_t *obj)
 
     while (game->objects[i] != obj)
         i++;
-    sfSprite_destroy(obj->sprite.sprite);
+    // sfSprite_destroy(obj->sprite.sprite);
     free(obj->object);
     free(obj);
     for (; game->objects[i]; i++)
@@ -57,10 +53,9 @@ static void spawn_bullet(struct game_info *game, gameobject_t *player)
 void bullet_fire(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *player = game->objects[0];
-    int trigger = sfKeyboard_isKeyPressed(sfKeySpace);
 
     (void)prog;
-    if (trigger)
+    if (prog->kDown & KEY_A)
         spawn_bullet(game, player);
 }
 
@@ -69,17 +64,13 @@ static void check_enemy(gameobject_t *self, struct game_info *game)
     struct bullet *bullet = self->object;
     gameobject_t *target;
     int i;
-    sfFloatRect bullet_bounds;
-    sfFloatRect target_bounds;
-    sfFloatRect overlap;
 
-    bullet_bounds = sfSprite_getGlobalBounds(self->sprite.sprite);
     for (i = 0; i < game->nb_objects; i++) {
         target = game->objects[i];
         if (target->type != 2)
             continue;
-        target_bounds = sfSprite_getGlobalBounds(target->sprite.sprite);
-        if (!sfFloatRect_intersects(&bullet_bounds, &target_bounds, &overlap))
+        
+        if (!rect_intersect_check(get_rekt(self->sprite.sprite), get_rekt(target->sprite.sprite)))
             continue;
         ((struct enemy *)target->object)->health--;
         bullet->ttl = 0;
@@ -92,14 +83,9 @@ static void check_collision(gameobject_t *self, struct game_info *game)
     struct bullet *bullet = self->object;
     gameobject_t *player_obj = game->objects[0];
     struct player_s *player = player_obj->object;
-    sfFloatRect bullet_bounds;
-    sfFloatRect target_bounds;
-    sfFloatRect overlap;
 
     if (bullet->hostile == 1) {
-        bullet_bounds = sfSprite_getGlobalBounds(self->sprite.sprite);
-        target_bounds = sfSprite_getGlobalBounds(player_obj->sprite.sprite);
-        if (!sfFloatRect_intersects(&bullet_bounds, &target_bounds, &overlap))
+        if (!rect_intersect_check(get_rekt(self->sprite.sprite), get_rekt(player_obj->sprite.sprite)))
             return;
         player->health--;
         bullet->ttl = 0;
@@ -127,10 +113,8 @@ void bullet_logic(struct citro_info *prog, struct game_info *game)
 void bullet_render(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
-    struct bullet *b = self->object;
-    sfSprite *sprite = self->sprite.sprite;
+    C2D_Sprite *sprite = &self->sprite.sprite;
 
-    sfSprite_setPosition(sprite, (sfVector2f){self->pos_x, self->pos_y});
-    sfSprite_setRotation(sprite, b->angle * 180.f / PI);
-    sfRenderWindow_drawSprite(prog->window, sprite, NULL);
+    C2D_SpriteSetPos(sprite, self->pos_x, self->pos_y);
+    C2D_DrawSprite(sprite);
 }

@@ -7,6 +7,10 @@ PlaneGame.zip
 vgcore.*
 release/
 
+*.elf
+*.3dsx
+*.smdh
+
 *.zip
 *.o
 *.a

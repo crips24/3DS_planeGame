@@ -5,14 +5,6 @@
 ** functions for the player
 */
 
-#include <SFML/Graphics.h>
-#include <SFML/Graphics/Sprite.h>
-#include <SFML/Graphics/Types.h>
-#include <SFML/System/Buffer.h>
-#include <SFML/System/Clock.h>
-#include <SFML/System/Time.h>
-#include <SFML/System/Types.h>
-#include <SFML/Window/Keyboard.h>
 #include <math.h>
 #include <stdarg.h>
 #include <fcntl.h>
@@ -26,7 +18,7 @@ static void destroy_enemy(struct game_info *game, gameobject_t **obj_ptr)
 
     while (game->objects[i] != obj)
         i++;
-    sfSprite_destroy(obj->sprite.sprite);
+    // sfSprite_destroy(obj->sprite.sprite);
     free(obj->object);
     obj->object = NULL;
     free(obj);
@@ -39,7 +31,7 @@ static void destroy_enemy(struct game_info *game, gameobject_t **obj_ptr)
 void enemy_free(struct citro_info *prog, gameobject_t *self)
 {
     (void)prog;
-    sfSprite_destroy(self->sprite.sprite);
+    // sfSprite_destroy(self->sprite.sprite);
     free(self->object);
     free(self);
 }
@@ -161,15 +153,27 @@ void enemy_render(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
     struct enemy *enemy = self->object;
-    sfSprite *sprite = self->sprite.sprite;
+    C2D_Sprite *sprite = &self->sprite.sprite;
+    C2D_ImageTint tint;
+    C2D_DrawParams params;
+    u32 color;
 
-    sfSprite_setPosition(sprite, (sfVector2f){self->pos_x, self->pos_y});
-    sfSprite_setRotation(sprite, enemy->angle * 180.f / PI);
+    C2D_SpriteSetPos(sprite, self->pos_x, self->pos_y);
+    C2D_SpriteSetRotation(sprite, enemy->angle);
+
     if (enemy->health <= 0)
-        sfSprite_setColor(sprite, (sfColor){75, 75, 75, 255});
+        color = C2D_Color32(75, 75, 75, 255);
     else if (self == ((struct player_s *)(game->objects[0]->object))->target)
-        sfSprite_setColor(sprite, (sfColor){255, 0, 0, 255});
+        color = C2D_Color32(255, 0, 0, 255);
     else
-        sfSprite_setColor(sprite, (sfColor){255, 255, 255, 255});
-    sfRenderWindow_drawSprite(prog->window, sprite, NULL);
+        color = C2D_Color32(255, 255, 255, 255);
+
+    C2D_PlainImageTint(&tint, color, 1.0f);
+
+    params.pos = sprite->params.pos;
+    params.center = sprite->params.center;
+    params.depth = sprite->params.depth;
+    params.angle = sprite->params.angle;
+    C2D_DrawImage(sprite->image, &params, &tint);
 }
+

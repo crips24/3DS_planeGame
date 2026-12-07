@@ -5,25 +5,18 @@
 ** functions for the player
 */
 
-#include <SFML/Graphics.h>
-#include <SFML/Graphics/Color.h>
-#include <SFML/Graphics/Sprite.h>
-#include <SFML/Graphics/Types.h>
-#include <SFML/System/Clock.h>
-#include <SFML/System/Time.h>
-#include <SFML/System/Types.h>
-#include <SFML/Window/Keyboard.h>
 #include <float.h>
 #include <math.h>
 #include <stdarg.h>
 #include <fcntl.h>
+#include <citro2d.h>
 #include "hunter.h"
 #include <stdlib.h>
 
 void player_free(struct citro_info *prog, gameobject_t *self)
 {
     (void)prog;
-    sfSprite_destroy(self->sprite.sprite);
+    // sfSprite_destroy(self->sprite.sprite);
     free(self->object);
     free(self);
 }
@@ -97,27 +90,28 @@ void player_render(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->objects[0];
     struct player_s *plane = self->object;
-    sfSprite *sprite = self->sprite.sprite;
+    C2D_Sprite *sprite = &self->sprite.sprite;
     int frame = 0;
     float residual = 0.f;
 
+    (void)prog;
     angle_to_frame(plane->angle, &frame, &residual);
-    sfSprite_setTextureRect(sprite,
-        (sfIntRect){frame * self->sprite.scale_x, 0,
-            self->sprite.scale_x, self->sprite.scale_y});
-    sfSprite_setPosition(sprite, (sfVector2f){self->pos_x, self->pos_y});
-    sfSprite_setRotation(sprite, residual);
-    sfRenderWindow_drawSprite(prog->window, sprite, NULL);
+    C2D_SpriteFromSheet(sprite, self->sprite.sheet, frame);
+    C2D_SpriteSetCenter(sprite, 0.5f, 0.5f);
+    C2D_SpriteSetPos(sprite, self->pos_x, self->pos_y);
+    C2D_SpriteSetRotation(sprite, residual);
+    C2D_DrawSprite(sprite);
 }
 
-static int player_controls(struct player_s *plane, gameobject_t *self, struct game_info *game)
+
+static int player_controls(struct player_s *plane, gameobject_t *self, struct game_info *game, struct citro_info *prog)
 {
-    int thrusting = sfKeyboard_isKeyPressed(sfKeyZ) || am_i_out_of_bounds(game, self);
+    int thrusting = (prog->kDown & KEY_UP) || am_i_out_of_bounds(game, self);
 
     out_of_bounds_behaviour(game, self);
-    if (sfKeyboard_isKeyPressed(sfKeyQ) && !am_i_out_of_bounds(game, self))
+    if (prog->kDown & KEY_LEFT && !am_i_out_of_bounds(game, self))
         plane->angle -= plane->rot_rate * DT;
-    if (sfKeyboard_isKeyPressed(sfKeyD) && !am_i_out_of_bounds(game, self))
+    if (prog->kDown & KEY_RIGHT && !am_i_out_of_bounds(game, self))
         plane->angle += plane->rot_rate * DT;
     if (plane->angle > PI)
         plane->angle -= 2.f * PI;
@@ -190,12 +184,12 @@ static void radar(struct citro_info *prog, struct game_info *game)
         else
             plane->target = NULL;
     }
-    if (sfKeyboard_isKeyPressed(sfKeyLShift) &&
+    if ((prog->kDown & KEY_B) &&
         plane->fired != 1 && plane->missiles >= MISSILESCDOWN){
         missile_spawn(prog, game);
         plane->missiles -= MISSILESCDOWN;
         plane->fired = 1;
-    } else if (!sfKeyboard_isKeyPressed(sfKeyLShift))
+    } else if (!(prog->kDown & KEY_B))
         plane->fired = 0;
 }
 
@@ -207,7 +201,7 @@ void player_logic(struct citro_info *prog, struct game_info *game)
     int thrusting = 0;
 
     (void)prog;
-    thrusting = player_controls(plane, self, game);
+    thrusting = player_controls(plane, self, game, prog);
     latteral_mov(game, plane, &thrusting);
     if (!thrusting)
         plane->vel_y += GRAVITY * DT;

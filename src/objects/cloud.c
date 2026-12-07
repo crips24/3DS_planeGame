@@ -20,7 +20,7 @@
 void cloud_free(struct citro_info *prog, gameobject_t *self)
 {
     (void)prog;
-    sfSprite_destroy(self->sprite.sprite);
+    // sfSprite_destroy(self->sprite.sprite);
     free(self->object);
     free(self);
 }
@@ -41,8 +41,8 @@ void spawn_clouds(struct game_info *game)
 void cloud_render(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
-    sfSprite *sprite = self->sprite.sprite;
+    C2D_Sprite *sprite = &self->sprite.sprite;
 
-    sfSprite_setPosition(sprite, (sfVector2f){self->pos_x, self->pos_y});
-    sfRenderWindow_drawSprite(prog->window, sprite, NULL);
+    C2D_SpriteSetPos(sprite, self->pos_x, self->pos_y);
+    C2D_DrawSprite(sprite);
 }

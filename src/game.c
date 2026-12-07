@@ -118,7 +118,7 @@ void game_loop(struct citro_info *prog, struct game_info *game)
         // sfRenderWindow_setView(prog->window, prog->camera);
         render(prog, game);
         // sfRenderWindow_setView(prog->window, prog->hud);
-        draw_hud(game, prog);
+        // draw_hud(game, prog);
         // sfRenderWindow_display(prog->window);
         prog->frames++;
         fps_print(prog);

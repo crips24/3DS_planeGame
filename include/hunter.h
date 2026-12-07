@@ -5,11 +5,8 @@
 ** header file for the project
 */
 
-#include <SFML/Graphics/Types.h>
-#include <SFML/System.h>
-#include <SFML/Graphics.h>
-
 #ifndef HUNTER_H
+    #include <citro2d.h>
     #define HUNTER_H
     #define GRAVITY 260.f
     #define DRAG 0.6f
@@ -22,9 +19,11 @@
     #define MIN_ANGLE (10 * PI / 180.f)
     #define NBMISSILES 4
     #define MISSILESCDOWN 60
+
+    #define SYSTICK_HZ 268123480ULL
+
 struct sprite_data {
-    sfTexture *texture;
-    sfSprite *sprite;
+    C2D_Sprite *sprite;
     float rotation;
     int scale_x;
     int scale_y;
@@ -33,13 +32,13 @@ struct sprite_data {
 };
 
 struct game_info;
-struct sfml_info;
+struct citro_info;
 
 typedef struct object_t_s {
-    void (*setup)(struct sfml_info *, struct game_info *);
-    void (*logic)(struct sfml_info *, struct game_info *);
-    void (*render)(struct sfml_info *, struct game_info *);
-    void (*free)(struct sfml_info *, struct object_t_s *self);
+    void (*setup)(struct citro_info *, struct game_info *);
+    void (*logic)(struct citro_info *, struct game_info *);
+    void (*render)(struct citro_info *, struct game_info *);
+    void (*free)(struct citro_info *, struct object_t_s *self);
     struct sprite_data sprite;
     void *object;
     int type;
@@ -105,33 +104,27 @@ struct missile_s {
     int ttl;
 };
 
-struct sfml_info {
+struct citro_info {
     int width;
     int height;
-    sfRenderWindow *window;
-    sfImage *icone;
-    sfEvent event;
-    sfClock *render_clock;
-    sfClock *fps_clock;
-    sfView *camera;
-    sfView *hud;
-    sfFont *font;
-    sfTime fps;
+    C3D_RenderTarget *top;
     int debug;
     int showfps;
     int scene;
     int ticks;
     int frames;
+    u64 last_frame;
+    u64 fps;
 };
 
 struct game_info {
     gameobject_t *object_types[256];
     gameobject_t *objects[8192];
     gameobject_t *current;
-    sfClock *clock;
+    u64 last_tick;
+    u64 tick_speed;
+    u64 elapsed_time;
     int lost;
-    sfTime tick_speed;
-    sfTime elapsed_time;
     float cam_x;
     float cam_y;
     int map_width;
@@ -144,56 +137,55 @@ struct game_info {
     int shake_step;
 };
 
+void dummy_logic(struct citro_info *prog, struct game_info *game);
+void dummy_render(struct citro_info *prog, struct game_info *game);
+void dummy_free(struct citro_info *prog, gameobject_t *self);
 
-void dummy_logic(struct sfml_info *prog, struct game_info *game);
-void dummy_render(struct sfml_info *prog, struct game_info *game);
-void dummy_free(struct sfml_info *prog, gameobject_t *self);
 
-
-void debug_print(struct sfml_info *prog, char *str, ...);
-void fps_print(struct sfml_info *prog);
+void debug_print(struct citro_info *prog, char *str, ...);
+void fps_print(struct citro_info *prog);
 
 
 void setup_objects(struct game_info *game);
 gameobject_t *create_object(struct game_info *game, int type);
 
-void game_loop(struct sfml_info *prog, struct game_info *game);
-void draw_hud(struct game_info *game, struct sfml_info *prog);
+void game_loop(struct citro_info *prog, struct game_info *game);
+void draw_hud(struct game_info *game, struct citro_info *prog);
 
 
-void cloud_render(struct sfml_info *prog, struct game_info *game);
+void cloud_render(struct citro_info *prog, struct game_info *game);
 void spawn_clouds(struct game_info *game);
-void cloud_free(struct sfml_info *prog, gameobject_t *self);
+void cloud_free(struct citro_info *prog, gameobject_t *self);
 
 void player_setup(struct player_s *p);
-void player_logic(struct sfml_info *prog, struct game_info *game);
-void player_render(struct sfml_info *prog, struct game_info *game);
-void player_free(struct sfml_info *prog, gameobject_t *self);
+void player_logic(struct citro_info *prog, struct game_info *game);
+void player_render(struct citro_info *prog, struct game_info *game);
+void player_free(struct citro_info *prog, gameobject_t *self);
 
-void bullet_fire(struct sfml_info *prog, struct game_info *game);
-void bullet_logic(struct sfml_info *prog, struct game_info *game);
-void bullet_render(struct sfml_info *prog, struct game_info *game);
-void bullet_free(struct sfml_info *prog, gameobject_t *self);
+void bullet_fire(struct citro_info *prog, struct game_info *game);
+void bullet_logic(struct citro_info *prog, struct game_info *game);
+void bullet_render(struct citro_info *prog, struct game_info *game);
+void bullet_free(struct citro_info *prog, gameobject_t *self);
 
-void enemy_spawn(struct sfml_info *prog, struct game_info *game);
-void enemy_logic(struct sfml_info *prog, struct game_info *game);
-void enemy_render(struct sfml_info *prog, struct game_info *game);
-void enemy_free(struct sfml_info *prog, gameobject_t *self);
+void enemy_spawn(struct citro_info *prog, struct game_info *game);
+void enemy_logic(struct citro_info *prog, struct game_info *game);
+void enemy_render(struct citro_info *prog, struct game_info *game);
+void enemy_free(struct citro_info *prog, gameobject_t *self);
 
 void spawn_smoke(struct game_info *game);
-void smoke_logic(struct sfml_info *prog, struct game_info *game);
-void smoke_render(struct sfml_info *prog, struct game_info *game);
-void smoke_free(struct sfml_info *prog, gameobject_t *self);
+void smoke_logic(struct citro_info *prog, struct game_info *game);
+void smoke_render(struct citro_info *prog, struct game_info *game);
+void smoke_free(struct citro_info *prog, gameobject_t *self);
 
-void missile_spawn(struct sfml_info *prog, struct game_info *game);
-void missile_logic(struct sfml_info *prog, struct game_info *game);
-void missile_render(struct sfml_info *prog, struct game_info *game);
-void missile_free(struct sfml_info *prog, gameobject_t *self);
+void missile_spawn(struct citro_info *prog, struct game_info *game);
+void missile_logic(struct citro_info *prog, struct game_info *game);
+void missile_render(struct citro_info *prog, struct game_info *game);
+void missile_free(struct citro_info *prog, gameobject_t *self);
 
 void spawn_bonus(struct game_info *game);
-void bonus_logic(struct sfml_info *prog, struct game_info *game);
-void bonus_render(struct sfml_info *prog, struct game_info *game);
-void bonus_free(struct sfml_info *prog, gameobject_t *self);
+void bonus_logic(struct citro_info *prog, struct game_info *game);
+void bonus_render(struct citro_info *prog, struct game_info *game);
+void bonus_free(struct citro_info *prog, gameobject_t *self);
 
 
 #endif

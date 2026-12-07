@@ -1,12 +1,13 @@
-a simple plane game with bullets, missiles, enemies and health packs
+this is the 3ds port of my planegame, my take on the my_hunter project @ epitech,
+it's a simple plane game with bullets, missiles, enemies and health packs.
 
 # tutorial
 This is a small game where you control a plane and shoot waves of enemies.
 ### CONTROLS
-**Z** throttle <br>
-**Q/D** turn left/right <br>
-**space** gun <br>
-**lshift** missile <br>
+**UP** throttle <br>
+**left/right** turn left/right <br>
+**A** gun <br>
+**B** missile <br>
 
 the enemy in red will be the next missile's target.
 

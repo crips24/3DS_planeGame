@@ -107,9 +107,14 @@ static void spawn_wave(struct citro_info *prog, struct game_info *game)
 void game_loop(struct citro_info *prog, struct game_info *game)
 {
     u64 now;
+
+    hidScanInput();
+    prog->kDown = hidKeysDown();
+    prog->kHeld = hidKeysHeld();
     
     tick(prog, game);
     now = svcGetSystemTick();
+    
     if (now - prog->last_frame >= prog->fps) {
         C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
 		C2D_TargetClear(prog->top, C2D_Color32f(0.0f, 0.0f, 0.0f, 1.0f));
@@ -122,6 +127,7 @@ void game_loop(struct citro_info *prog, struct game_info *game)
         // sfRenderWindow_display(prog->window);
         prog->frames++;
         fps_print(prog);
+        C3D_FrameEnd(0);
     }
     if (game->nb_enemies <= 0)
         spawn_wave(prog, game);

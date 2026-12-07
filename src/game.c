@@ -116,26 +116,32 @@ void game_loop(struct citro_info *prog, struct game_info *game)
     now = svcGetSystemTick();
     
     if (now - prog->last_frame >= prog->fps) {
-        C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
-		C2D_TargetClear(prog->top, C2D_Color32f(0.0f, 0.0f, 0.0f, 1.0f));
+        prog->last_frame = now;
         // follow_object(prog, game, game->objects[0]);
         
         // sfRenderWindow_setView(prog->window, prog->camera);
-        render(prog, game);
         // sfRenderWindow_setView(prog->window, prog->hud);
         // draw_hud(game, prog);
         // sfRenderWindow_display(prog->window);
-        prog->frames++;
-        fps_print(prog);
-        C3D_FrameEnd(0);
+        // prog->frames++;
+        // fps_print(prog);
+        
+        render(prog, game);
     }
-    if (game->nb_enemies <= 0)
-        spawn_wave(prog, game);
-    if (((struct player_s *)game->objects[0]->object)->health <= 0)
-        game->lost = 1;
-    if (game->lost){
-        // sfRenderWindow_close(prog->window);
-        printf("Game over!\nyou reached wave %d "
-            "with a score of: %d\n", game->wave, game->score);
-    }
+    // if (game->nb_enemies <= 0)
+    //     spawn_wave(prog, game);
+    // if (((struct player_s *)game->objects[0]->object)->health <= 0)
+    //     game->lost = 1;
+    // if (game->lost){
+    //     // sfRenderWindow_close(prog->window);
+    //     printf("Game over!\nyou reached wave %d "
+    //         "with a score of: %d\n", game->wave, game->score);
+    // }
+}
+
+
+void bullshit_functino(struct game_info *game)
+{
+
+    printf("i am a test ! \n");
 }

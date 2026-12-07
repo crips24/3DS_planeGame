@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2026
 ** hunter
 ** File description:
-** Main part of the project, handles (almost) everything CSFML
+** Main part of the project, handles (almost) everything
 */
 
 #include <stdlib.h>
@@ -25,17 +25,17 @@ static size_t object_size(int type)
 static int read_object_file(const char *filename, int specs[4])
 {
     char path[256];
-    sprintf(path, "romfs:/gfx/%s.png", filename);
+    sprintf(path, "romfs:/%s", filename);
     FILE *file = fopen(path, "r");
     char buffer[256];
     int i = 0;
 
     if (!file)
         return 84;
-
     while (i < 4 && fgets(buffer, sizeof(buffer), file) != NULL) {
         if (sizeof(buffer) > 8) {
             specs[i] = getnbr(buffer + 8);
+            printf(" i read this ! %d\n", specs[i]);
             i++;
         }
     }
@@ -80,10 +80,12 @@ static gameobject_t *create_specs(int type, int object_attributes[4],
         return NULL;
     object->object = malloc(object_size(type));
     if (!object->object) {
+        printf("somethin went wrong mallocing object of type %d\n", object_attributes[3]);
         free(object);
         return NULL;
     }
     if (init_sprite_data(object, object_attributes, filename) != 0) {
+        printf("somethin went wrong initializing sprite data\n");
         free(object->object);
         free(object);
         return NULL;
@@ -123,17 +125,21 @@ void setup_objects(struct game_info *game)
         "smoke", "missile",
         "bonuses", NULL
     };
-    int object_attributes[4];
+    int object_attributes[4] = {7, 7, 7 ,7};
     gameobject_t *object;
     
 
     for (int i = 0; files[i]; i++) {
-        if (read_object_file(files[i], object_attributes) != 0)
+        if (read_object_file(files[i], object_attributes) != 0){
+            printf("somethin went wrong reading object files\n");
             continue;
+        }
         object = create_specs(object_attributes[3], object_attributes,
             files[i]);
-        if (!object)
+        if (!object){
+            printf("somethin went wrong creating specs\n");
             continue;
+        }
         link_object_stuff(object, object_attributes);
         game->object_types[object_attributes[3]] = object;
     }
@@ -152,14 +158,20 @@ gameobject_t *create_object(struct game_info *game, int type)
 {
     gameobject_t *tmpl = game->object_types[type];
     gameobject_t *object = NULL;
+    printf("i'm creating it %d\n", game->nb_objects);
 
-    if (!tmpl || game->nb_objects >= 8192){
+    if (!tmpl){
+        printf("failed to create template type %d\n", type);
+        return NULL;
+    }
+    if (game->nb_objects >= 2048){
         printf("object array full !!\n");
         return NULL;
     }
     object = malloc(sizeof(gameobject_t));
-    if (!object)
+    if (!object){
         return NULL;
+    }
     if (init_instance(object, tmpl, type) != 0) {
         free(object);
         return NULL;

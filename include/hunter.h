@@ -122,7 +122,7 @@ struct citro_info {
 
 struct game_info {
     gameobject_t *object_types[256];
-    gameobject_t *objects[8192];
+    gameobject_t *objects[2048];
     gameobject_t *current;
     u64 last_tick;
     u64 tick_speed;
@@ -202,5 +202,5 @@ void bonus_logic(struct citro_info *prog, struct game_info *game);
 void bonus_render(struct citro_info *prog, struct game_info *game);
 void bonus_free(struct citro_info *prog, gameobject_t *self);
 
-
+void bullshit_functino(struct game_info *game);
 #endif

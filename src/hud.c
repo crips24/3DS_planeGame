@@ -5,16 +5,6 @@
 // ** functions for the HUD
 // */
 
-// #include <SFML/Graphics.h>
-// #include <SFML/Graphics/RenderWindow.h>
-// #include <SFML/Graphics/Sprite.h>
-// #include <SFML/Graphics/Types.h>
-// #include <SFML/System/Clock.h>
-// #include <SFML/System/Time.h>
-// #include <SFML/System/Types.h>
-// #include <SFML/System/Vector2.h>
-// #include <SFML/Window/Keyboard.h>
-// #include <SFML/Window/Mouse.h>
 // #include <complex.h>
 // #include <stdarg.h>
 // #include <fcntl.h>

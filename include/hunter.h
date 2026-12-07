@@ -137,6 +137,8 @@ struct game_info {
     int shake_step;
 };
 
+int getnbr(char const *str);
+
 void dummy_logic(struct citro_info *prog, struct game_info *game);
 void dummy_render(struct citro_info *prog, struct game_info *game);
 void dummy_free(struct citro_info *prog, gameobject_t *self);

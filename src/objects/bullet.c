@@ -7,6 +7,7 @@
 
 #include <math.h>
 #include <stdlib.h>
+#include "c2d/sprite.h"
 #include "hunter.h"
 
 void bullet_free(struct citro_info *prog, gameobject_t *self)
@@ -116,5 +117,6 @@ void bullet_render(struct citro_info *prog, struct game_info *game)
     C2D_Sprite *sprite = &self->sprite.sprite;
 
     C2D_SpriteSetPos(sprite, self->pos_x, self->pos_y);
+    C2D_SpriteSetRotationDegrees(sprite, self->sprite.rotation);
     C2D_DrawSprite(sprite);
 }

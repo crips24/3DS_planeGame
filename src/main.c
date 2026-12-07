@@ -61,7 +61,7 @@ static void setup(struct citro_info *prog, struct game_info *game)
 	C2D_Prepare();
 	consoleInit(GFX_BOTTOM, NULL);
 
-    prog->fps = SYSTICK_HZ / 60;
+    prog->fps = SYSTICK_HZ / 90;
     prog->ticks = 0;
     prog->frames = 0;
     prog->scene = 0;

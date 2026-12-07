@@ -158,7 +158,7 @@ gameobject_t *create_object(struct game_info *game, int type)
 {
     gameobject_t *tmpl = game->object_types[type];
     gameobject_t *object = NULL;
-    printf("i'm creating it %d\n", game->nb_objects);
+    // printf("i'm creating it %d\n", game->nb_objects);
 
     if (!tmpl){
         printf("failed to create template type %d\n", type);

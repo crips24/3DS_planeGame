@@ -11,6 +11,7 @@
 #include <fcntl.h>
 #include <citro2d.h>
 #include "3ds/services/hid.h"
+#include "c2d/sprite.h"
 #include "hunter.h"
 #include <stdlib.h>
 
@@ -100,7 +101,7 @@ void player_render(struct citro_info *prog, struct game_info *game)
     C2D_SpriteFromSheet(sprite, self->sprite.sheet, frame);
     C2D_SpriteSetCenter(sprite, 0.5f, 0.5f);
     C2D_SpriteSetPos(sprite, self->pos_x - game->cam_x, self->pos_y - game->cam_y);
-    C2D_SpriteSetRotation(sprite, residual);
+    C2D_SpriteSetRotationDegrees(sprite, residual);
     C2D_DrawSprite(sprite);
 }
 

@@ -21,32 +21,32 @@ static float clamp_axis(float target, float half_view, float map_size)
     return target;
 }
 
-// void camera_shake(struct game_info *game)
-// {
-//     float shakiness = 1;
+void camera_shake(struct game_info *game)
+{
+    float shakiness = 1;
 
-//     if (game->shake_step >= 1)
-//         game->shake_step++;
-//     if (game->shake_step <= 0){
-//         game->cam_x -= shakiness;
-//         game->cam_y -= shakiness;
-//         return;
-//     }
-//     if (game->shake_step <= 15){   
-//         game->cam_y += shakiness;
-//         return;
-//     }
-//     if (game->shake_step <= 30){
-//         game->cam_x += shakiness;
-//         game->cam_y += shakiness;
-//         return;
-//     }
-//     if (game->shake_step <= 60){
-//             game->cam_y -= shakiness;
-//             game->shake_step = -1;
-//         return;
-//     }
-// }
+    if (game->shake_step >= 1)
+        game->shake_step++;
+    if (game->shake_step <= 0){
+        game->cam_x -= shakiness;
+        game->cam_y -= shakiness;
+        return;
+    }
+    if (game->shake_step <= 15){   
+        game->cam_y += shakiness;
+        return;
+    }
+    if (game->shake_step <= 30){
+        game->cam_x += shakiness;
+        game->cam_y += shakiness;
+        return;
+    }
+    if (game->shake_step <= 60){
+            game->cam_y -= shakiness;
+            game->shake_step = -1;
+        return;
+    }
+}
 
 
 static void follow_object(struct citro_info *prog, struct game_info *game,
@@ -57,8 +57,7 @@ static void follow_object(struct citro_info *prog, struct game_info *game,
 
     game->cam_x -= prog->width/ 2.;
     game->cam_y -= prog->height / 2.;
-    printf("%f\n", game->cam_x);
-    // camera_shake(game);
+    camera_shake(game);
 }
 
 void run_logic(struct citro_info *prog, struct game_info *game)
@@ -125,15 +124,13 @@ void game_loop(struct citro_info *prog, struct game_info *game)
         
         render(prog, game);
     }
-    // if (game->nb_enemies <= 0)
-    //     spawn_wave(prog, game);
-    // if (((struct player_s *)game->objects[0]->object)->health <= 0)
-    //     game->lost = 1;
-    // if (game->lost){
-    //     // sfRenderWindow_close(prog->window);
-    //     printf("Game over!\nyou reached wave %d "
-    //         "with a score of: %d\n", game->wave, game->score);
-    // }
+    if (game->nb_enemies <= 0)
+        spawn_wave(prog, game);
+    if (((struct player_s *)game->objects[0]->object)->health <= 0)
+        game->lost = 1;
+    if (game->lost){
+        // printf("Game over!\nyou reached wave %d with a score of: %d\n", game->wave, game->score);
+    }
 }
 
 

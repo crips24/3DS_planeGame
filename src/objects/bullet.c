@@ -56,7 +56,7 @@ void bullet_fire(struct citro_info *prog, struct game_info *game)
     gameobject_t *player = game->objects[0];
 
     (void)prog;
-    if (prog->kDown & KEY_A)
+    if ((prog->kDown & KEY_A || prog->kHeld & KEY_A))
         spawn_bullet(game, player);
 }
 

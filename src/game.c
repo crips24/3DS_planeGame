@@ -21,48 +21,45 @@ static float clamp_axis(float target, float half_view, float map_size)
     return target;
 }
 
-// void camera_shake(struct game_info *game, sfVector2f *center)
+// void camera_shake(struct game_info *game)
 // {
 //     float shakiness = 1;
 
 //     if (game->shake_step >= 1)
 //         game->shake_step++;
 //     if (game->shake_step <= 0){
-//         center->x -= shakiness;
-//         center->y -= shakiness;
+//         game->cam_x -= shakiness;
+//         game->cam_y -= shakiness;
 //         return;
 //     }
 //     if (game->shake_step <= 15){   
-//         center->y += shakiness;
+//         game->cam_y += shakiness;
 //         return;
 //     }
 //     if (game->shake_step <= 30){
-//         center->x += shakiness;
-//         center->y += shakiness;
+//         game->cam_x += shakiness;
+//         game->cam_y += shakiness;
 //         return;
 //     }
 //     if (game->shake_step <= 60){
-//             center->y -= shakiness;
+//             game->cam_y -= shakiness;
 //             game->shake_step = -1;
 //         return;
 //     }
 // }
 
 
-// static void follow_object(struct citro_info *prog, struct game_info *game,
-//     gameobject_t *object)
-// {
-//     sfVector2f size = sfView_getSize(prog->camera);
-//     sfVector2f center = {
-//         clamp_axis(object->pos_x, size.x / 2.f, (float)game->map_width),
-//         clamp_axis(object->pos_y, size.y / 2.f, (float)game->map_height)
-//     };
+static void follow_object(struct citro_info *prog, struct game_info *game,
+    gameobject_t *object)
+{
+    game->cam_x = clamp_axis(object->pos_x, prog->width / 2., (float)game->map_width);
+    game->cam_y = clamp_axis(object->pos_y, prog->height / 2., (float)game->map_height);
 
-//     game->cam_x = center.x;
-//     game->cam_y = center.y;
-//     camera_shake(game, &center);
-//     sfView_setCenter(prog->camera, center);
-// }
+    game->cam_x -= prog->width/ 2.;
+    game->cam_y -= prog->height / 2.;
+    printf("%f\n", game->cam_x);
+    // camera_shake(game);
+}
 
 void run_logic(struct citro_info *prog, struct game_info *game)
 {
@@ -117,7 +114,7 @@ void game_loop(struct citro_info *prog, struct game_info *game)
     
     if (now - prog->last_frame >= prog->fps) {
         prog->last_frame = now;
-        // follow_object(prog, game, game->objects[0]);
+        follow_object(prog, game, game->objects[0]);
         
         // sfRenderWindow_setView(prog->window, prog->camera);
         // sfRenderWindow_setView(prog->window, prog->hud);

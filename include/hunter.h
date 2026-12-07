@@ -128,6 +128,8 @@ struct game_info {
     u64 tick_speed;
     u64 elapsed_time;
     int lost;
+    float real_cam_x;
+    float real_cam_y;
     float cam_x;
     float cam_y;
     int map_width;

@@ -48,8 +48,8 @@ static void spawn_start_objects(struct game_info *game)
     if (player)
         player_setup(player->object);
     game->wave = 0;
-    // spawn_clouds(game);
-    // spawn_bonus(game);
+    spawn_clouds(game);
+    spawn_bonus(game);
 }
 
 static void setup(struct citro_info *prog, struct game_info *game)
@@ -65,8 +65,8 @@ static void setup(struct citro_info *prog, struct game_info *game)
     prog->ticks = 0;
     prog->frames = 0;
     prog->scene = 0;
-    prog->width = 800;
-    prog->height = 800;
+    prog->width = 400;
+    prog->height = 240;
     prog->top = C2D_CreateScreenTarget(GFX_TOP, GFX_LEFT);
     setup_objects(game);
     prog->last_frame = 0;

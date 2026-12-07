@@ -116,7 +116,7 @@ void bullet_render(struct citro_info *prog, struct game_info *game)
     gameobject_t *self = game->current;
     C2D_Sprite *sprite = &self->sprite.sprite;
 
-    C2D_SpriteSetPos(sprite, self->pos_x, self->pos_y);
+    C2D_SpriteSetPos(sprite, self->pos_x - game->cam_x, self->pos_y - game->cam_y);
     C2D_SpriteSetRotationDegrees(sprite, self->sprite.rotation);
     C2D_DrawSprite(sprite);
 }

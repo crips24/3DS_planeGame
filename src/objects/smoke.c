@@ -64,7 +64,7 @@ void smoke_render(struct citro_info *prog, struct game_info *game)
 
     C2D_SpriteFromSheet(sprite, self->sprite.sheet, self->sprite.curr_anim_frame);
     C2D_SpriteSetCenter(sprite, 0.5f, 0.5f);
-    C2D_SpriteSetPos(sprite, self->pos_x, self->pos_y);
+    C2D_SpriteSetPos(sprite, self->pos_x - game->cam_x, self->pos_y - game->cam_y);
     C2D_SpriteScale(sprite, 0.5, 0.5);
     C2D_DrawSprite(sprite);
 }

@@ -10,6 +10,7 @@
 #include <stdarg.h>
 #include <fcntl.h>
 #include <citro2d.h>
+#include "3ds/services/hid.h"
 #include "hunter.h"
 #include <stdlib.h>
 
@@ -98,20 +99,19 @@ void player_render(struct citro_info *prog, struct game_info *game)
     angle_to_frame(plane->angle, &frame, &residual);
     C2D_SpriteFromSheet(sprite, self->sprite.sheet, frame);
     C2D_SpriteSetCenter(sprite, 0.5f, 0.5f);
-    C2D_SpriteSetPos(sprite, self->pos_x, self->pos_y);
+    C2D_SpriteSetPos(sprite, self->pos_x - game->cam_x, self->pos_y - game->cam_y);
     C2D_SpriteSetRotation(sprite, residual);
     C2D_DrawSprite(sprite);
 }
 
-
 static int player_controls(struct player_s *plane, gameobject_t *self, struct game_info *game, struct citro_info *prog)
 {
-    int thrusting = (prog->kDown & KEY_UP) || am_i_out_of_bounds(game, self);
+    int thrusting = (prog->kDown & KEY_UP || prog->kHeld & KEY_UP) || am_i_out_of_bounds(game, self);
 
     out_of_bounds_behaviour(game, self);
-    if (prog->kDown & KEY_LEFT && !am_i_out_of_bounds(game, self))
+    if ((prog->kDown & KEY_LEFT || prog->kHeld & KEY_LEFT) && !am_i_out_of_bounds(game, self))
         plane->angle -= plane->rot_rate * DT;
-    if (prog->kDown & KEY_RIGHT && !am_i_out_of_bounds(game, self))
+    if ((prog->kDown & KEY_RIGHT || prog->kHeld & KEY_RIGHT) && !am_i_out_of_bounds(game, self))
         plane->angle += plane->rot_rate * DT;
     if (plane->angle > PI)
         plane->angle -= 2.f * PI;
@@ -189,7 +189,7 @@ static void radar(struct citro_info *prog, struct game_info *game)
         missile_spawn(prog, game);
         plane->missiles -= MISSILESCDOWN;
         plane->fired = 1;
-    } else if (!(prog->kDown & KEY_B))
+    } else if (!(prog->kDown & KEY_B || prog->kHeld & KEY_B))
         plane->fired = 0;
 }
 

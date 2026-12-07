@@ -158,7 +158,7 @@ void enemy_render(struct citro_info *prog, struct game_info *game)
     C2D_DrawParams params;
     u32 color;
 
-    C2D_SpriteSetPos(sprite, self->pos_x, self->pos_y);
+    C2D_SpriteSetPos(sprite, self->pos_x - game->cam_x, self->pos_y - game->cam_y);
     C2D_SpriteSetRotation(sprite, enemy->angle);
 
     if (enemy->health <= 0)

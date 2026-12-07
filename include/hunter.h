@@ -23,7 +23,8 @@
     #define SYSTICK_HZ 268123480ULL
 
 struct sprite_data {
-    C2D_Sprite *sprite;
+    C2D_SpriteSheet sheet;
+    C2D_Sprite sprite;
     float rotation;
     int scale_x;
     int scale_y;

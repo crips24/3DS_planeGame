@@ -24,7 +24,7 @@ static size_t object_size(int type)
 
 static int read_object_file(const char *filename, int specs[4])
 {
-    char *path = malloc(strlen(filename) + 12);
+    char path[256];
     sprintf(path, "romfs:/gfx/%s.png", filename);
     FILE *file = fopen(path, "r");
     char buffer[256];
@@ -44,49 +44,32 @@ static int read_object_file(const char *filename, int specs[4])
     return (i == 4) ? 0 : 84;
 }
 
-static sfTexture *load_texture(const char *filename)
+static C2D_SpriteSheet load_sheet(const char *filename)
 {
-    char *path = malloc(strlen(filename) + 16);
-    sfTexture *texture = NULL;
+    char path[256];
 
-    if (!path)
-        return NULL;
-    sprintf(path, "romfs:/gfx/%s.png", filename);
-    texture = sfTexture_createFromFile(path, NULL);
-    free(path);
-    return texture;
-}
-
-static void init_sprite(sfSprite *sprite, int width, int height)
-{
-    sfSprite_setOrigin(sprite,
-        (sfVector2f){width / 2.0f, height / 2.0f});
-    sfSprite_setPosition(sprite, (sfVector2f){-100, -100});
+    snprintf(path, sizeof(path), "romfs:/gfx/%s.t3x", filename);
+    return C2D_SpriteSheetLoad(path);
 }
 
 static int init_sprite_data(gameobject_t *object,
     int object_attributes[4], const char *filename)
 {
-    object->sprite.texture = load_texture(filename);
-    if (!object->sprite.texture){
+    object->sprite.sheet = load_sheet(filename);
+    if (!object->sprite.sheet)
         return 84;
-    }
-    object->sprite.sprite = sfSprite_create();
-    if (!object->sprite.sprite) {
-        sfTexture_destroy(object->sprite.texture);
-        return 84;
-    }
+
     object->sprite.scale_x = object_attributes[0];
     object->sprite.scale_y = object_attributes[1];
     object->sprite.num_frames = object_attributes[2];
     object->sprite.curr_anim_frame = 0;
-    sfSprite_setTexture(object->sprite.sprite, object->sprite.texture, sfTrue);
-    sfSprite_setTextureRect(object->sprite.sprite,
-        (sfIntRect){0, 0, object_attributes[0], object_attributes[1]});
-    init_sprite(object->sprite.sprite, object_attributes[0],
-        object_attributes[1]);
+
+    C2D_SpriteFromSheet(&object->sprite.sprite, object->sprite.sheet, 0);
+    C2D_SpriteSetCenter(&object->sprite.sprite, 0.5f, 0.5f);
+    C2D_SpriteSetPos(&object->sprite.sprite, -100, -100);
     return 0;
 }
+
 
 static gameobject_t *create_specs(int type, int object_attributes[4],
     const char *filename)
@@ -159,12 +142,9 @@ void setup_objects(struct game_info *game)
 static int init_instance(gameobject_t *object, gameobject_t *tmpl, int type)
 {
     *object = *tmpl;
-    object->sprite.sprite = sfSprite_copy(tmpl->sprite.sprite);
     object->object = malloc(object_size(type));
-    if (!object->sprite.sprite || !object->object) {
-        free(object->object);
+    if (!object->object)
         return 84;
-    }
     return 0;
 }
 

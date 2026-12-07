@@ -1,2 +1,5 @@
 --atlas -f rgba8888 -z auto
-plane.png
+plane1.png
+plane2.png
+plane3.png
+plane4.png

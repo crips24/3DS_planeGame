@@ -5,13 +5,6 @@
 ** bullets
 */
 
-#include <SFML/Graphics.h>
-#include <SFML/Graphics/Sprite.h>
-#include <SFML/Graphics/Types.h>
-#include <SFML/System/Clock.h>
-#include <SFML/System/Time.h>
-#include <SFML/System/Types.h>
-#include <SFML/Window/Keyboard.h>
 #include <math.h>
 #include <stdarg.h>
 #include <fcntl.h>
@@ -24,7 +17,7 @@ static void destroy_missile(struct game_info *game, gameobject_t *obj)
 
     while (game->objects[i] != obj)
         i++;
-    sfSprite_destroy(obj->sprite.sprite);
+    // sfSprite_destroy(obj->sprite.sprite);
     free(obj->object);
     free(obj);
     for (; game->objects[i]; i++)
@@ -35,7 +28,7 @@ static void destroy_missile(struct game_info *game, gameobject_t *obj)
 void missile_free(struct citro_info *prog, gameobject_t *self)
 {
     (void)prog;
-    sfSprite_destroy(self->sprite.sprite);
+    // sfSprite_destroy(self->sprite.sprite);
     free(self->object);
     free(self);
 }
@@ -110,18 +103,13 @@ static void check_collision(gameobject_t *self,
     struct missile_s *missile = self->object;
     gameobject_t *target;
     int i;
-    sfFloatRect missile_bounds;
-    sfFloatRect target_bounds;
-    sfFloatRect overlap;
 
     (void)prog;
-    missile_bounds = sfSprite_getGlobalBounds(self->sprite.sprite);
     for (i = 0; i < game->nb_objects; i++) {
         target = game->objects[i];
         if (target->type != 2)
             continue;
-        target_bounds = sfSprite_getGlobalBounds(target->sprite.sprite);
-        if (!sfFloatRect_intersects(&missile_bounds, &target_bounds, &overlap))
+        if (!rect_intersect_check(get_rekt(self->sprite.sprite), get_rekt(target->sprite.sprite)))
             continue;
         ((struct enemy *)target->object)->health = 0;
         missile->ttl = 0;
@@ -156,10 +144,9 @@ void missile_logic(struct citro_info *prog, struct game_info *game)
 void missile_render(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
-    struct missile_s *missile = self->object;
-    sfSprite *sprite = self->sprite.sprite;
+    C2D_Sprite *sprite = &self->sprite.sprite;
 
-    sfSprite_setPosition(sprite, (sfVector2f){self->pos_x, self->pos_y});
-    sfSprite_setRotation(sprite, missile->angle * 180.f / PI);
-    sfRenderWindow_drawSprite(prog->window, sprite, NULL);
+    C2D_SpriteSetPos(sprite, self->pos_x, self->pos_y);
+    C2D_SpriteSetRotationDegrees(sprite, self->sprite.rotation);
+    C2D_DrawSprite(sprite);
 }

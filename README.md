@@ -12,4 +12,4 @@ This is a small game where you control a plane and shoot waves of enemies.
 the enemy in red will be the next missile's target.
 
 # AI USAGE :
-I personnaly haven't used AI in the making of this project HOWEVER, the printf function in the lib was made with a teamate and i don't know if they used AI at all
+I haven't used AI in the making of this project

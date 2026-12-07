@@ -19,7 +19,6 @@
 #include <fcntl.h>
 #include "hunter.h"
 #include <stdlib.h>
-#include "libmy/printf.h"
 
 void player_free(struct sfml_info *prog, gameobject_t *self)
 {

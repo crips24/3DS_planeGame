@@ -16,7 +16,6 @@
 #include <stdarg.h>
 #include <fcntl.h>
 #include "hunter.h"
-#include "libmy/printf.h"
 #include <stdlib.h>
 
 void smoke_free(struct sfml_info *prog, gameobject_t *self)

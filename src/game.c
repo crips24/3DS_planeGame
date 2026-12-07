@@ -20,7 +20,6 @@
 #include <fcntl.h>
 #include "hunter.h"
 #include <stdio.h>
-#include "libmy/printf.h"
 
 static float clamp_axis(float target, float half_view, float map_size)
 {
@@ -140,7 +139,7 @@ void game_loop(struct sfml_info *prog, struct game_info *game)
         game->lost = 1;
     if (game->lost){
         sfRenderWindow_close(prog->window);
-        my_printf("Game over!\nyou reached wave %d "
+        printf("Game over!\nyou reached wave %d "
             "with a score of: %d\n", game->wave, game->score);
     }
 }

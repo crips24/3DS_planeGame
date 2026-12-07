@@ -18,7 +18,6 @@
 #include <fcntl.h>
 #include "hunter.h"
 #include <stdlib.h>
-#include "libmy/printf.h"
 
 static void destroy_enemy(struct game_info *game, gameobject_t **obj_ptr)
 {

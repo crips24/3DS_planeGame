@@ -10,8 +10,6 @@
 #include <stdio.h>
 #include <string.h>
 #include "hunter.h"
-#include "libmy/computeutils.h"
-#include "libmy/printf.h"
 
 static size_t object_size(int type)
 {
@@ -36,7 +34,7 @@ static int read_object_file(const char *filename, int specs[4])
 
     while (i < 4 && fgets(buffer, sizeof(buffer), file) != NULL) {
         if (sizeof(buffer) > 8) {
-            specs[i] = my_getnbr(buffer + 8);
+            specs[i] = getnbr(buffer + 8);
             i++;
         }
     }
@@ -174,7 +172,7 @@ gameobject_t *create_object(struct game_info *game, int type)
     gameobject_t *object = NULL;
 
     if (!tmpl || game->nb_objects >= 8192){
-        my_printf("object array full !!\n");
+        printf("object array full !!\n");
         return NULL;
     }
     object = malloc(sizeof(gameobject_t));

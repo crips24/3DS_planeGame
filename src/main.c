@@ -21,8 +21,6 @@
 #include <fcntl.h>
 #include "hunter.h"
 #include <stdlib.h>
-#include "libmy/strutils.h"
-#include "libmy/printf.h"
 
 static void free_templates(struct game_info *game)
 {
@@ -129,8 +127,8 @@ static void window_stuff(struct sfml_info *prog)
 
 static int handle_args(struct sfml_info *prog, int argc, char **argv)
 {
-    if (argc == 2 && my_strcmp("-h", argv[1]) == 0){
-        my_printf("My hunter, a game,\ncontrols:\n    Z thrust\n    "
+    if (argc == 2 && strcmp("-h", argv[1]) == 0){
+        printf("My hunter, a game,\ncontrols:\n    Z thrust\n    "
             "Q turn left\n    D turn right\n    Lshift fire missiles\n"
             "space/mouse1 fire gun\n");
         return 1;

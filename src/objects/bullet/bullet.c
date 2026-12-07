@@ -12,7 +12,6 @@
 #include <math.h>
 #include <stdlib.h>
 #include "hunter.h"
-#include "libmy.h"
 
 void bullet_free(struct sfml_info *prog, gameobject_t *self)
 {

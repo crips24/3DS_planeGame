@@ -5,7 +5,6 @@
 ** functions for the HUD
 */
 
-#include "libmy/strutils.h"
 #include <SFML/Graphics.h>
 #include <SFML/Graphics/RenderWindow.h>
 #include <SFML/Graphics/Sprite.h>
@@ -20,8 +19,8 @@
 #include <stdarg.h>
 #include <fcntl.h>
 #include "hunter.h"
-#include "libmy/printf.h"
 #include <stdlib.h>
+#include <string.h>
 
 static void append_uint(char *dest, unsigned int u)
 {
@@ -31,7 +30,7 @@ static void append_uint(char *dest, unsigned int u)
         append_uint(dest, u / 10);
     digit[0] = '0' + u % 10;
     digit[1] = '\0';
-    my_strcat(dest, digit);
+    strcat(dest, digit);
 }
 
 static sfText *make_text(struct sfml_info *prog)
@@ -52,7 +51,7 @@ static void draw_score(struct game_info *game, struct sfml_info *prog,
     char buf[64];
     sfVector2f pos;
 
-    my_strcpy(buf, "Score: ");
+    strcpy(buf, "Score: ");
     append_uint(buf, (unsigned int)game->score);
     sfText_setString(text, buf);
     pos.x = 10.0f;
@@ -74,7 +73,7 @@ static void draw_hp(struct game_info *game, struct sfml_info *prog,
         player = (struct player_s *)game->objects[0]->object;
         hp = player->health;
     }
-    my_strcpy(buf, "HP: ");
+    strcpy(buf, "HP: ");
     append_uint(buf, (unsigned int)hp);
     sfText_setString(text, buf);
     bounds = sfText_getLocalBounds(text);
@@ -97,7 +96,7 @@ static void draw_missiles(struct game_info *game, struct sfml_info *prog,
         player = (struct player_s *)game->objects[0]->object;
         missiles = player->missiles / 60;
     }
-    my_strcpy(buf, "Missiles: ");
+    strcpy(buf, "Missiles: ");
     append_uint(buf, (unsigned int)missiles);
     sfText_setString(text, buf);
     bounds = sfText_getLocalBounds(text);

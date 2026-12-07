@@ -20,7 +20,7 @@
 #include "hunter.h"
 #include <stdlib.h>
 
-void player_free(struct sfml_info *prog, gameobject_t *self)
+void player_free(struct citro_info *prog, gameobject_t *self)
 {
     (void)prog;
     sfSprite_destroy(self->sprite.sprite);
@@ -93,7 +93,7 @@ static void angle_to_frame(float angle, int *frame, float *residual)
     *residual = deg + step * 90.f;
 }
 
-void player_render(struct sfml_info *prog, struct game_info *game)
+void player_render(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->objects[0];
     struct player_s *plane = self->object;
@@ -177,7 +177,7 @@ static gameobject_t **find_closest_enemy(struct game_info *game,
     return found;
 }
 
-static void radar(struct sfml_info *prog, struct game_info *game)
+static void radar(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->objects[0];
     struct player_s *plane = self->object;
@@ -199,7 +199,7 @@ static void radar(struct sfml_info *prog, struct game_info *game)
         plane->fired = 0;
 }
 
-void player_logic(struct sfml_info *prog, struct game_info *game)
+void player_logic(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->objects[0];
     struct player_s *plane = self->object;

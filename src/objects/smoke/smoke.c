@@ -18,7 +18,7 @@
 #include "hunter.h"
 #include <stdlib.h>
 
-void smoke_free(struct sfml_info *prog, gameobject_t *self)
+void smoke_free(struct citro_info *prog, gameobject_t *self)
 {
     (void)prog;
     sfSprite_destroy(self->sprite.sprite);
@@ -52,7 +52,7 @@ void spawn_smoke(struct game_info *game)
     sfSprite_setScale(self->sprite.sprite, (sfVector2f){0.5, 0.5});
 }
 
-void smoke_logic(struct sfml_info *prog, struct game_info *game)
+void smoke_logic(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
 
@@ -64,7 +64,7 @@ void smoke_logic(struct sfml_info *prog, struct game_info *game)
         destroy_smoke(game, self);
 }
 
-void smoke_render(struct sfml_info *prog, struct game_info *game)
+void smoke_render(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
     sfSprite *sprite = self->sprite.sprite;

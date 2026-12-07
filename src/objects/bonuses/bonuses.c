@@ -21,7 +21,7 @@
 #include "hunter.h"
 #include <stdlib.h>
 
-void bonus_free(struct sfml_info *prog, gameobject_t *self)
+void bonus_free(struct citro_info *prog, gameobject_t *self)
 {
     (void)prog;
     sfSprite_destroy(self->sprite.sprite);
@@ -43,7 +43,7 @@ void destroy_bonus(struct game_info *game, gameobject_t *obj)
     game->nb_objects--;
 }
 
-void bonus_logic(struct sfml_info *prog, struct game_info *game)
+void bonus_logic(struct citro_info *prog, struct game_info *game)
 {
     sfVector2i test = sfMouse_getPositionRenderWindow(prog->window);
     sfVector2f mice = sfRenderWindow_mapPixelToCoords(prog->window,
@@ -73,7 +73,7 @@ void spawn_bonus(struct game_info *game)
     }
 }
 
-void bonus_render(struct sfml_info *prog, struct game_info *game)
+void bonus_render(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
     sfSprite *sprite = self->sprite.sprite;

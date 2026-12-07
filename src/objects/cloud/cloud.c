@@ -17,7 +17,7 @@
 #include "hunter.h"
 #include <stdlib.h>
 
-void cloud_free(struct sfml_info *prog, gameobject_t *self)
+void cloud_free(struct citro_info *prog, gameobject_t *self)
 {
     (void)prog;
     sfSprite_destroy(self->sprite.sprite);
@@ -38,7 +38,7 @@ void spawn_clouds(struct game_info *game)
     }
 }
 
-void cloud_render(struct sfml_info *prog, struct game_info *game)
+void cloud_render(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
     sfSprite *sprite = self->sprite.sprite;

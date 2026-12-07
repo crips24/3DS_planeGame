@@ -36,7 +36,7 @@ static void destroy_enemy(struct game_info *game, gameobject_t **obj_ptr)
     game->nb_objects--;
 }
 
-void enemy_free(struct sfml_info *prog, gameobject_t *self)
+void enemy_free(struct citro_info *prog, gameobject_t *self)
 {
     (void)prog;
     sfSprite_destroy(self->sprite.sprite);
@@ -72,7 +72,7 @@ static void spawn_enemy_bullet(struct game_info *game, gameobject_t *enemy_obj,
     bullet->hostile = 1;
 }
 
-void enemy_spawn(struct sfml_info *prog, struct game_info *game)
+void enemy_spawn(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *obj = create_object(game, 2);
     struct enemy *enemy;
@@ -116,7 +116,7 @@ static void enemy_movement(struct enemy *enemy, float angle_diff)
     }
 }
 
-static void check_dead(struct sfml_info *prog,
+static void check_dead(struct citro_info *prog,
     struct game_info *game, gameobject_t *self)
 {
     struct enemy *enemy = self->object;
@@ -133,7 +133,7 @@ static void check_dead(struct sfml_info *prog,
     }
 }
 
-void enemy_logic(struct sfml_info *prog, struct game_info *game)
+void enemy_logic(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
     struct enemy *enemy = self->object;
@@ -157,7 +157,7 @@ void enemy_logic(struct sfml_info *prog, struct game_info *game)
     check_dead(prog, game, self);
 }
 
-void enemy_render(struct sfml_info *prog, struct game_info *game)
+void enemy_render(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
     struct enemy *enemy = self->object;

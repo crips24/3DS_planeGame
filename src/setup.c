@@ -5,7 +5,6 @@
 ** Main part of the project, handles (almost) everything CSFML
 */
 
-#include <SFML/Graphics.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -25,7 +24,9 @@ static size_t object_size(int type)
 
 static int read_object_file(const char *filename, int specs[4])
 {
-    FILE *file = fopen(filename, "r");
+    char *path = malloc(strlen(filename) + 12);
+    sprintf(path, "romfs:/gfx/%s.png", filename);
+    FILE *file = fopen(path, "r");
     char buffer[256];
     int i = 0;
 
@@ -45,12 +46,12 @@ static int read_object_file(const char *filename, int specs[4])
 
 static sfTexture *load_texture(const char *filename)
 {
-    char *path = malloc(strlen(filename) + 5);
+    char *path = malloc(strlen(filename) + 16);
     sfTexture *texture = NULL;
 
     if (!path)
         return NULL;
-    sprintf(path, "%s.png", filename);
+    sprintf(path, "romfs:/gfx/%s.png", filename);
     texture = sfTexture_createFromFile(path, NULL);
     free(path);
     return texture;
@@ -109,15 +110,15 @@ static gameobject_t *create_specs(int type, int object_attributes[4],
 
 void link_object_stuff(gameobject_t *object, int object_attributes[4])
 {
-    void (*render_functions[])(struct sfml_info *, struct game_info *) = {
+    void (*render_functions[])(struct citro_info *, struct game_info *) = {
         cloud_render, player_render, enemy_render, bullet_render,
         smoke_render, missile_render, bonus_render
     };
-    void (*free_functions[])(struct sfml_info *, gameobject_t *) = {
+    void (*free_functions[])(struct citro_info *, gameobject_t *) = {
         cloud_free, player_free, enemy_free, bullet_free,
         smoke_free, missile_free, bonus_free
     };
-    void (*logic_functions[])(struct sfml_info *, struct game_info *) = {
+    void (*logic_functions[])(struct citro_info *, struct game_info *) = {
         dummy_logic, player_logic, enemy_logic, bullet_logic,
         smoke_logic, missile_logic, bonus_logic
     };
@@ -134,13 +135,14 @@ void link_object_stuff(gameobject_t *object, int object_attributes[4])
 void setup_objects(struct game_info *game)
 {
     const char *files[] = {
-        "assets/player/plane", "assets/cloud/cloud",
-        "assets/bullet/bullet", "assets/enemy/enemy",
-        "assets/smoke/smoke", "assets/missile/missile",
-        "assets/bonuses/bonuses", NULL
+        "plane", "cloud",
+        "bullet", "enemy",
+        "smoke", "missile",
+        "bonuses", NULL
     };
     int object_attributes[4];
     gameobject_t *object;
+    
 
     for (int i = 0; files[i]; i++) {
         if (read_object_file(files[i], object_attributes) != 0)

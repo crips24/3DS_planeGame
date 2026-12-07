@@ -32,7 +32,7 @@ static void destroy_missile(struct game_info *game, gameobject_t *obj)
     game->nb_objects--;
 }
 
-void missile_free(struct sfml_info *prog, gameobject_t *self)
+void missile_free(struct citro_info *prog, gameobject_t *self)
 {
     (void)prog;
     sfSprite_destroy(self->sprite.sprite);
@@ -66,7 +66,7 @@ static void missile_setup(struct game_info *game, struct missile_s *missile)
     missile->ttl = 600;
 }
 
-void missile_spawn(struct sfml_info *prog, struct game_info *game)
+void missile_spawn(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *obj = create_object(game, 5);
     struct missile_s *missile;
@@ -105,7 +105,7 @@ static void missile_move(gameobject_t *self,
 }
 
 static void check_collision(gameobject_t *self,
-    struct game_info *game, struct sfml_info *prog)
+    struct game_info *game, struct citro_info *prog)
 {
     struct missile_s *missile = self->object;
     gameobject_t *target;
@@ -129,7 +129,7 @@ static void check_collision(gameobject_t *self,
     }
 }
 
-void missile_logic(struct sfml_info *prog, struct game_info *game)
+void missile_logic(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
     struct missile_s *missile = self->object;
@@ -153,7 +153,7 @@ void missile_logic(struct sfml_info *prog, struct game_info *game)
     check_collision(self, game, prog);
 }
 
-void missile_render(struct sfml_info *prog, struct game_info *game)
+void missile_render(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
     struct missile_s *missile = self->object;

@@ -13,7 +13,7 @@
 #include <stdlib.h>
 #include "hunter.h"
 
-void bullet_free(struct sfml_info *prog, gameobject_t *self)
+void bullet_free(struct citro_info *prog, gameobject_t *self)
 {
     (void)prog;
     sfSprite_destroy(self->sprite.sprite);
@@ -54,7 +54,7 @@ static void spawn_bullet(struct game_info *game, gameobject_t *player)
     bullet->hostile = 0;
 }
 
-void bullet_fire(struct sfml_info *prog, struct game_info *game)
+void bullet_fire(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *player = game->objects[0];
     int trigger = sfKeyboard_isKeyPressed(sfKeySpace);
@@ -109,7 +109,7 @@ static void check_collision(gameobject_t *self, struct game_info *game)
     check_enemy(self, game);
 }
 
-void bullet_logic(struct sfml_info *prog, struct game_info *game)
+void bullet_logic(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
     struct bullet *bullet = self->object;
@@ -124,7 +124,7 @@ void bullet_logic(struct sfml_info *prog, struct game_info *game)
     check_collision(self, game);
 }
 
-void bullet_render(struct sfml_info *prog, struct game_info *game)
+void bullet_render(struct citro_info *prog, struct game_info *game)
 {
     gameobject_t *self = game->current;
     struct bullet *b = self->object;
